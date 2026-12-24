@@ -21,6 +21,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Exit | How a process stops because of a problem | [3](03-processes-hold-state.md) |
 | GenServer | OTP's ready-made process for holding state and answering requests | [3](03-processes-hold-state.md) |
 | Guard | A condition after `when` that a clause must also meet | [1](01-a-project-a-module-a-test.md) |
+| Head and tail | The first element of a list, and the list of all the others: `[head \| tail]` | [5](05-threads-edits-and-soft-deletion.md) |
 | Immutable | Unable to change. Every Elixir value is; "changing" one makes a new value | [2](02-the-board-as-plain-data.md) |
 | Keyword list | A list of pairs with atoms as keys: `[username: "is required"]` | [2](02-the-board-as-plain-data.md) |
 | Link | A tie between two processes: if one crashes, so does the other | [3](03-processes-hold-state.md) |
@@ -42,8 +43,10 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Pipe | `\|>`, which passes a value on as the first argument of the next call | [1](01-a-project-a-module-a-test.md) |
 | Process | A piece of running code with its own memory, managed by the BEAM | [3](03-processes-hold-state.md) |
 | Raise | To throw an exception | [1](01-a-project-a-module-a-test.md) |
+| Recursion | A function that handles one piece of the data and calls itself for the rest | [5](05-threads-edits-and-soft-deletion.md) |
 | Reference | A unique value, used to match a reply to its request | [3](03-processes-hold-state.md) |
 | Sigil | Shorthand that starts with `~`, such as `~r/…/` for a regular expression | [1](01-a-project-a-module-a-test.md) |
+| Soft deletion | Marking a record as deleted instead of removing it | [5](05-threads-edits-and-soft-deletion.md) |
 | State | What a process carries from one message to the next | [3](03-processes-hold-state.md) |
 | Struct | A map with a name and a fixed set of keys | [2](02-the-board-as-plain-data.md) |
 | Supervision tree | Supervisors and their children, some of which may be supervisors too | [4](04-supervision-and-ets.md) |

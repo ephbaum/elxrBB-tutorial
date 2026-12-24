@@ -725,5 +725,4 @@ above them is deleted.
 
 ---
 
-Next: Lesson 5, "Threads, edits and soft deletion". It is
-[planned](00a-outline.md) but not written yet.
+Next: [Lesson 5, "Threads, edits and soft deletion"](05-threads-edits-and-soft-deletion.md).

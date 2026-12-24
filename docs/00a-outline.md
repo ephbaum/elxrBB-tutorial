@@ -11,7 +11,7 @@ still change.
 | 2 | [The board as plain data](02-the-board-as-plain-data.md) | Structs, `with`, matching and immutability | Written |
 | 3 | [Processes hold state](03-processes-hold-state.md) | `spawn` and `receive`, then a GenServer | Written |
 | 4 | [Supervision and ETS](04-supervision-and-ets.md) | What a crash loses, and what survives it | Written |
-| 5 | Threads, edits and soft deletion | Recursion, and rules that protect other people's posts | Planned |
+| 5 | [Threads, edits and soft deletion](05-threads-edits-and-soft-deletion.md) | Recursion, and rules that protect other people's posts | Written |
 | 6 | Events | Naming what happened and publishing it to other nodes with `:pg` | Planned |
 | 7 | Presence | Who is online, with no table and no clean-up job | Planned |
 | 8 | Counters | Counting page views without a database write for each | Planned |

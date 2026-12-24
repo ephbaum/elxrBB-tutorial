@@ -112,6 +112,7 @@ defmodule Replay do
 
   defp step(%{lang: "diff", action: {:file, path}} = block, dir, lesson) do
     patch = Path.join(System.tmp_dir!(), "replay-#{System.unique_integer([:positive])}.diff")
+    wait_for_next_second()
     File.write!(patch, "--- a/#{path}\n+++ b/#{path}\n" <> block.body)
     {output, status} = shell("patch --fuzz=0 --posix -p1 < '#{patch}'", dir)
     File.rm!(patch)
@@ -124,6 +125,7 @@ defmodule Replay do
   defp step(%{action: {:file, path}} = block, dir, _lesson) do
     target = Path.join(dir, path)
     File.mkdir_p!(Path.dirname(target))
+    wait_for_next_second()
     File.write!(target, block.body)
     report(block, "wrote #{path}")
     dir
@@ -194,7 +196,19 @@ defmodule Replay do
   end
 
   defp shell(command, dir) do
-    System.cmd("sh", ["-c", command], cd: dir, stderr_to_stdout: true)
+    result = System.cmd("sh", ["-c", command], cd: dir, stderr_to_stdout: true)
+    Process.put(:last_command, System.os_time(:second))
+    result
+  end
+
+  # Mix finds changed files by their modification time, in whole seconds. A file
+  # written in the same second as a compile can look unchanged, so wait for the
+  # next one. A reader is never that quick.
+  defp wait_for_next_second do
+    if System.os_time(:second) == Process.get(:last_command) do
+      Process.sleep(1_000 - rem(System.os_time(:millisecond), 1_000))
+      wait_for_next_second()
+    end
   end
 
   defp squash(text), do: String.replace(text, ~r/\s+/, " ") |> String.trim()

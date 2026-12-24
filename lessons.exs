@@ -8,5 +8,7 @@
   # Lesson 3
   {"docs/03-processes-hold-state.md", "611f6ce313e49ba25e004dda3281414c0b947b25"},
   # Lesson 4
-  {"docs/04-supervision-and-ets.md", "28a5dec7eb04ecb68e14bdaba3ba7584cffdf4fc"}
+  {"docs/04-supervision-and-ets.md", "28a5dec7eb04ecb68e14bdaba3ba7584cffdf4fc"},
+  # Lesson 5
+  {"docs/05-threads-edits-and-soft-deletion.md", "ff4664ffd129b014060e55e610dd9526ac3520d2"}
 ]
