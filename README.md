@@ -13,7 +13,7 @@ framework arrives, you will know what it is doing for you.
 
 ## Where it stands
 
-Eight of the sixteen planned lessons are written. The
+Nine of the sixteen planned lessons are written. The
 [outline](docs/00a-outline.md) lists the rest.
 
 The finished code for each lesson is in
@@ -26,7 +26,7 @@ lessons as a reader would: it runs the commands, writes the files, applies the
 edits and checks the `iex` sessions. The result has to pass its tests and match
 the application exactly.
 
-To do the same on your machine, with Elixir and `patch` installed:
+To do the same on your machine, with Elixir, `patch` and a network connection:
 
 ```console
 $ elixir bin/replay.exs --app ../elxrBB

@@ -17,7 +17,9 @@
 # accident. In a console block, a "Result:" line is compared with the output.
 #
 # With --app, the files left after each lesson must also match the commit that
-# lessons.exs names for it in that checkout of the application.
+# lessons.exs names for it in that checkout of the application. "mix deps.get" then
+# installs the versions in that commit's mix.lock, so a new release of a library
+# cannot change the result. Without --app it installs the latest that mix.exs allows.
 
 defmodule Replay do
   @root Path.expand("..", __DIR__)
@@ -41,6 +43,7 @@ defmodule Replay do
     Enum.reduce(lessons, out, fn {lesson, ref}, dir ->
       IO.puts("== #{lesson}")
 
+      if app, do: lock(dir, app, ref)
       dir = @root |> Path.join(lesson) |> parse() |> Enum.reduce(dir, &step(&1, &2, lesson))
       if app, do: compare(dir, app, ref, lesson)
       dir
@@ -215,13 +218,23 @@ defmodule Replay do
 
   ## Comparing the result with the application
 
-  defp compare(dir, app, ref, lesson) do
-    # A squash merge leaves the lesson's commit out of the clone, but GitHub
-    # still serves it to anyone who asks for it by name.
+  defp lock(dir, app, ref) do
+    fetch(app, ref)
+
+    with {contents, 0} <- git(app, ["show", "#{ref}:mix.lock"]) do
+      File.write!(Path.join(dir, "mix.lock"), contents)
+    end
+  end
+
+  # A squash merge leaves the lesson's commit out of the clone, but GitHub still
+  # serves it to anyone who asks for it by name.
+  defp fetch(app, ref) do
     if elem(git(app, ["cat-file", "-e", "#{ref}^{commit}"]), 1) != 0 do
       git(app, ["fetch", "--quiet", "origin", ref])
     end
+  end
 
+  defp compare(dir, app, ref, lesson) do
     {listing, status} = git(app, ["ls-tree", "-r", "--name-only", ref])
     if status != 0, do: abort("#{lesson}: #{app} has no commit #{ref}:\n#{listing}")
 

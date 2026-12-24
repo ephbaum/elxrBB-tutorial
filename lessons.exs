@@ -16,5 +16,7 @@
   # Lesson 7
   {"docs/07-presence.md", "3c9eba96e228135c5c2b22ea5721746e3691ad27"},
   # Lesson 8
-  {"docs/08-counters.md", "9f30eac466cac729c2a82b722809bf05fbe50873"}
+  {"docs/08-counters.md", "9f30eac466cac729c2a82b722809bf05fbe50873"},
+  # Lesson 9
+  {"docs/09-phoenix-in-front.md", "14f7619c2b86b6818d4e3b1b7c38443d634dbc61"}
 ]

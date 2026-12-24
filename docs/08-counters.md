@@ -561,5 +561,4 @@ messages. You have already written all of those.
 
 ---
 
-Next: Lesson 9, "Phoenix in front". It is
-[planned](00a-outline.md) but not written yet.
+Next: [Lesson 9, "Phoenix in front"](09-phoenix-in-front.md).
