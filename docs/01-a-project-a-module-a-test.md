@@ -15,7 +15,12 @@ styles.
 
 ## Install Elixir
 
-The series uses Elixir 1.20.5 on Erlang/OTP 29.2.1. On macOS or Linux, the
+The series uses Elixir 1.20.5 on Erlang/OTP 29.2.1.
+
+**On Windows**, read [Elixir on Windows](00c-elixir-on-windows.md) first. It
+helps you choose between WSL2 and a native install, and brings you back here.
+
+**On macOS or Ubuntu**, including Ubuntu in WSL2, the
 [official install script](https://elixir-lang.org/install/) fetches both:
 
 ```console
@@ -23,10 +28,14 @@ $ curl -fsSO https://elixir-lang.org/install.sh
 $ sh install.sh elixir@1.20.5 otp@29.2.1
 ```
 
-It finishes by printing two `export PATH=…` lines to add to your shell profile.
-If you already use [mise](https://mise.jdx.dev) or [asdf](https://asdf-vm.com),
-use that instead. Avoid your system's package manager, because its version is
-often years old.
+It finishes by printing two `export PATH=…` lines. Add them to your shell profile,
+such as `~/.bashrc` or `~/.zshrc`, and open a new terminal.
+
+**On another Linux distribution**, the script stops with a message that it is not
+supported. Use a version manager such as [mise](https://mise.jdx.dev) or
+[asdf](https://asdf-vm.com), which also work on macOS and Ubuntu. Check the
+version before you use your system's package manager, because it is often years
+old.
 
 Two names, because there are two things. **Erlang/OTP** is the virtual machine,
 called the BEAM, plus the libraries that come with it. **Elixir** is a language
@@ -111,6 +120,8 @@ your project loaded:
 ```console
 $ iex -S mix
 ```
+
+In PowerShell on Windows, type `iex.bat -S mix` instead.
 
 ```elixir iex
 iex> alias ElxrBB.Board.Slug

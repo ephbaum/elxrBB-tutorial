@@ -36,6 +36,9 @@ system that does not is hard to change. Lesson 13 is where that pays off.
 You should be comfortable with programming, a terminal and Git. You do not need
 any Elixir, or any other functional language.
 
+macOS, Linux and Windows all work. If you use Windows, start with
+[Elixir on Windows](00c-elixir-on-windows.md).
+
 Some lessons compare functional code with object-oriented code, because that is
 the style most people learn first. Those comparisons explain the idea in general
 terms and do not assume a particular language or framework.
