@@ -589,5 +589,4 @@ move the data to a place where many processes can read it at once.
 
 ---
 
-Next: Lesson 4, "Supervision and ETS". It is
-[planned](00a-outline.md) but not written yet.
+Next: [Lesson 4, "Supervision and ETS"](04-supervision-and-ets.md).

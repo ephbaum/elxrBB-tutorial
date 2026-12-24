@@ -6,15 +6,18 @@ The Elixir terms used so far, with the lesson that explains each one.
 | --- | --- | --- |
 | Alias | A line that lets you use a module's last name alone: `Slug` for `ElxrBB.Board.Slug` | [1](01-a-project-a-module-a-test.md) |
 | Anonymous function | A function without a name, written `fn n -> n + 1 end` or `&(&1 + 1)`, and called with a dot: `add.(1)` | [1](01-a-project-a-module-a-test.md) |
+| Application | A set of modules that OTP can start and stop as a unit. Your project is one | [4](04-supervision-and-ets.md) |
 | Arity | The number of arguments a function takes. `slugify/1` takes one | [1](01-a-project-a-module-a-test.md) |
 | Atom | A name that stands for itself, such as `:ok` | [1](01-a-project-a-module-a-test.md) |
 | BEAM | The virtual machine that runs Erlang and Elixir | [1](01-a-project-a-module-a-test.md) |
 | Behaviour | A set of callbacks that a module agrees to provide, like an interface | [3](03-processes-hold-state.md) |
 | Binary | A sequence of bytes. Every Elixir string is one | [1](01-a-project-a-module-a-test.md) |
 | Callback | A function that you write and a library calls, such as `init` or `handle_call` | [3](03-processes-hold-state.md) |
+| Child | A process that a supervisor starts and looks after | [4](04-supervision-and-ets.md) |
 | Clause | One of several definitions of the same function. The first that fits runs | [1](01-a-project-a-module-a-test.md) |
 | Comprehension | `for`, which builds a new collection from an existing one | [2](02-the-board-as-plain-data.md) |
 | Doctest | An `iex>` example in documentation that also runs as a test | [1](01-a-project-a-module-a-test.md) |
+| ETS | In-memory tables, built into the BEAM, that many processes can read at once | [4](04-supervision-and-ets.md) |
 | Exit | How a process stops because of a problem | [3](03-processes-hold-state.md) |
 | GenServer | OTP's ready-made process for holding state and answering requests | [3](03-processes-hold-state.md) |
 | Guard | A condition after `when` that a clause must also meet | [1](01-a-project-a-module-a-test.md) |
@@ -43,6 +46,8 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Sigil | Shorthand that starts with `~`, such as `~r/…/` for a regular expression | [1](01-a-project-a-module-a-test.md) |
 | State | What a process carries from one message to the next | [3](03-processes-hold-state.md) |
 | Struct | A map with a name and a fixed set of keys | [2](02-the-board-as-plain-data.md) |
+| Supervision tree | Supervisors and their children, some of which may be supervisors too | [4](04-supervision-and-ets.md) |
+| Supervisor | A process that starts others and restarts them if they stop | [4](04-supervision-and-ets.md) |
 | Tagged tuple | A tuple whose first element says what it is: `{:ok, user}` | [2](02-the-board-as-plain-data.md) |
 | Tail call | A call that is the last thing a function does, so it takes no extra memory | [3](03-processes-hold-state.md) |
 | Task | A process that does one job and sends back the result | [3](03-processes-hold-state.md) |
