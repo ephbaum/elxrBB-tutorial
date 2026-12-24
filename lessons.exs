@@ -12,5 +12,7 @@
   # Lesson 5
   {"docs/05-threads-edits-and-soft-deletion.md", "ff4664ffd129b014060e55e610dd9526ac3520d2"},
   # Lesson 6
-  {"docs/06-events.md", "cc87a5abfef0bfef68507d27297358212b1d0860"}
+  {"docs/06-events.md", "cc87a5abfef0bfef68507d27297358212b1d0860"},
+  # Lesson 7
+  {"docs/07-presence.md", "f671a78b8e2cfe97ce9a61c63b46a833338636e2"}
 ]

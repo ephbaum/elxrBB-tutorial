@@ -723,5 +723,4 @@ has already done most of the work.
 
 ---
 
-Next: Lesson 7, "Presence". It is
-[planned](00a-outline.md) but not written yet.
+Next: [Lesson 7, "Presence"](07-presence.md).

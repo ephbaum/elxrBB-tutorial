@@ -5,6 +5,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Term | Meaning | Lesson |
 | --- | --- | --- |
 | `:pg` | Erlang's process groups: named groups that processes join, shared between nodes | [6](06-events.md) |
+| Agent | A small ready-made process that only holds a value | [7](07-presence.md) |
 | Alias | A line that lets you use a module's last name alone: `Slug` for `ElxrBB.Board.Slug` | [1](01-a-project-a-module-a-test.md) |
 | Anonymous function | A function without a name, written `fn n -> n + 1 end` or `&(&1 + 1)`, and called with a dot: `add.(1)` | [1](01-a-project-a-module-a-test.md) |
 | Application | A set of modules that OTP can start and stop as a unit. Your project is one | [4](04-supervision-and-ets.md) |
@@ -45,6 +46,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Pid | The identifier of a process, used to send it messages | [3](03-processes-hold-state.md) |
 | Pin | `^`, which makes a pattern compare with a variable instead of filling it in | [2](02-the-board-as-plain-data.md) |
 | Pipe | `\|>`, which passes a value on as the first argument of the next call | [1](01-a-project-a-module-a-test.md) |
+| Presence | Knowing who is online now, from the processes that are alive | [7](07-presence.md) |
 | Process | A piece of running code with its own memory, managed by the BEAM | [3](03-processes-hold-state.md) |
 | Publish and subscribe | Sending a message to whoever has asked for it, without knowing who they are | [6](06-events.md) |
 | Raise | To throw an exception | [1](01-a-project-a-module-a-test.md) |
