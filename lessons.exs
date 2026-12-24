@@ -4,5 +4,7 @@
   # Lesson 1
   {"docs/01-a-project-a-module-a-test.md", "83bca7de7b6bfde36fd72e89f803c162e2f8f598"},
   # Lesson 2
-  {"docs/02-the-board-as-plain-data.md", "43189c3b10fba666ad8f0105e350887719575e07"}
+  {"docs/02-the-board-as-plain-data.md", "43189c3b10fba666ad8f0105e350887719575e07"},
+  # Lesson 3
+  {"docs/03-processes-hold-state.md", "611f6ce313e49ba25e004dda3281414c0b947b25"}
 ]

@@ -827,5 +827,4 @@ request at a time. In lesson 3 you will write one by hand.
 
 ---
 
-Next: Lesson 3, "Processes hold state". It is
-[planned](00a-outline.md) but not written yet.
+Next: [Lesson 3, "Processes hold state"](03-processes-hold-state.md).

@@ -9,28 +9,42 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Arity | The number of arguments a function takes. `slugify/1` takes one | [1](01-a-project-a-module-a-test.md) |
 | Atom | A name that stands for itself, such as `:ok` | [1](01-a-project-a-module-a-test.md) |
 | BEAM | The virtual machine that runs Erlang and Elixir | [1](01-a-project-a-module-a-test.md) |
+| Behaviour | A set of callbacks that a module agrees to provide, like an interface | [3](03-processes-hold-state.md) |
 | Binary | A sequence of bytes. Every Elixir string is one | [1](01-a-project-a-module-a-test.md) |
+| Callback | A function that you write and a library calls, such as `init` or `handle_call` | [3](03-processes-hold-state.md) |
 | Clause | One of several definitions of the same function. The first that fits runs | [1](01-a-project-a-module-a-test.md) |
 | Comprehension | `for`, which builds a new collection from an existing one | [2](02-the-board-as-plain-data.md) |
 | Doctest | An `iex>` example in documentation that also runs as a test | [1](01-a-project-a-module-a-test.md) |
+| Exit | How a process stops because of a problem | [3](03-processes-hold-state.md) |
+| GenServer | OTP's ready-made process for holding state and answering requests | [3](03-processes-hold-state.md) |
 | Guard | A condition after `when` that a clause must also meet | [1](01-a-project-a-module-a-test.md) |
 | Immutable | Unable to change. Every Elixir value is; "changing" one makes a new value | [2](02-the-board-as-plain-data.md) |
 | Keyword list | A list of pairs with atoms as keys: `[username: "is required"]` | [2](02-the-board-as-plain-data.md) |
+| Link | A tie between two processes: if one crashes, so does the other | [3](03-processes-hold-state.md) |
 | List | Any number of values, in order: `[1, 2, 3]` | [2](02-the-board-as-plain-data.md) |
 | Macro | A function that receives code rather than its result, such as `assert` | [1](01-a-project-a-module-a-test.md) |
+| Mailbox | Where a process's messages wait until it reads them | [3](03-processes-hold-state.md) |
 | Map | Values looked up by key: `%{username: "ada"}` | [2](02-the-board-as-plain-data.md) |
 | Match | What `=` does: fit the value on the right to the pattern on the left | [2](02-the-board-as-plain-data.md) |
+| Message | Any value that one process sends to another | [3](03-processes-hold-state.md) |
 | Mix | The build tool: creates projects, compiles, fetches libraries, runs tests | [1](01-a-project-a-module-a-test.md) |
-| Module | A named group of functions | [1](01-a-project-a-module-a-test.md) |
 | Module attribute | A value attached to a module with `@`, such as `@max_length` or `@doc` | [1](01-a-project-a-module-a-test.md) |
+| Module | A named group of functions | [1](01-a-project-a-module-a-test.md) |
+| Monitor | A request to be told when another process ends | [3](03-processes-hold-state.md) |
 | `nil` | No value | [1](01-a-project-a-module-a-test.md) |
 | OTP | The libraries that come with Erlang, used to build systems that keep running | [1](01-a-project-a-module-a-test.md) |
 | Pattern matching | Choosing code, or pulling out values, by the shape of the data | [1](01-a-project-a-module-a-test.md) |
+| Pid | The identifier of a process, used to send it messages | [3](03-processes-hold-state.md) |
 | Pin | `^`, which makes a pattern compare with a variable instead of filling it in | [2](02-the-board-as-plain-data.md) |
 | Pipe | `\|>`, which passes a value on as the first argument of the next call | [1](01-a-project-a-module-a-test.md) |
+| Process | A piece of running code with its own memory, managed by the BEAM | [3](03-processes-hold-state.md) |
 | Raise | To throw an exception | [1](01-a-project-a-module-a-test.md) |
+| Reference | A unique value, used to match a reply to its request | [3](03-processes-hold-state.md) |
 | Sigil | Shorthand that starts with `~`, such as `~r/…/` for a regular expression | [1](01-a-project-a-module-a-test.md) |
+| State | What a process carries from one message to the next | [3](03-processes-hold-state.md) |
 | Struct | A map with a name and a fixed set of keys | [2](02-the-board-as-plain-data.md) |
 | Tagged tuple | A tuple whose first element says what it is: `{:ok, user}` | [2](02-the-board-as-plain-data.md) |
+| Tail call | A call that is the last thing a function does, so it takes no extra memory | [3](03-processes-hold-state.md) |
+| Task | A process that does one job and sends back the result | [3](03-processes-hold-state.md) |
 | Tuple | A few values in fixed positions: `{:ok, 1}` | [2](02-the-board-as-plain-data.md) |
 | `with` | Runs steps in order, and stops at the first one that does not match | [2](02-the-board-as-plain-data.md) |

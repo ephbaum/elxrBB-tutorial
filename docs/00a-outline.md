@@ -9,7 +9,7 @@ still change.
 | --- | --- | --- | --- |
 | 1 | [A project, a module, a test](01-a-project-a-module-a-test.md) | Pipes, clauses, guards and doctests | Written |
 | 2 | [The board as plain data](02-the-board-as-plain-data.md) | Structs, `with`, matching and immutability | Written |
-| 3 | Processes hold state | `spawn` and `receive`, then a GenServer | Planned |
+| 3 | [Processes hold state](03-processes-hold-state.md) | `spawn` and `receive`, then a GenServer | Written |
 | 4 | Supervision and ETS | What a crash loses, and what survives it | Planned |
 | 5 | Threads, edits and soft deletion | Recursion, and rules that protect other people's posts | Planned |
 | 6 | Events | Naming what happened and publishing it to other nodes with `:pg` | Planned |
