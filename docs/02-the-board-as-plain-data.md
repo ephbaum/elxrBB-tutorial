@@ -24,12 +24,18 @@ says so, instead of throwing:
 {:error, [username: "is required"]}
 ```
 
-These are **tagged tuples**. `:ok` and `:error` are **atoms**: names that stand
-for themselves. You will see this pair everywhere in Elixir. Exceptions exist,
-but they are for bugs, and a mistyped username is not a bug.
+These are **tagged tuples**: the first element is an atom that says what kind of
+result it is. You will see `:ok` and `:error` used this way everywhere in Elixir.
+Raising an error is for bugs, and a mistyped username is not a bug.
 
-`[username: "is required"]` is a **keyword list**. It is shorthand for a list of
-pairs, `[{:username, "is required"}]`.
+This lesson uses four ways to group values:
+
+| Name | Looks like | Used for |
+| --- | --- | --- |
+| **Tuple** | `{:ok, 1}` | A few values whose positions have a meaning |
+| **List** | `[1, 2, 3]` | Any number of values, in order |
+| **Keyword list** | `[username: "is required"]` | A list of pairs; short for `[{:username, "is required"}]` |
+| **Map** | `%{username: "ada"}` | Looking values up by key |
 
 ## The checks
 
@@ -116,7 +122,8 @@ end
 
 Three parts of this module are worth a second look.
 
-**`take/2` lists what is allowed.** A form can send any field it likes,
+**`take/2` lists what is allowed.** (The `/2` means that it takes two arguments.)
+A form can send any field it likes,
 including `role=admin`. Only the fields that a record asks for get through.
 
 It also accepts string keys without turning them into atoms. Atoms are never
@@ -124,12 +131,15 @@ garbage collected, so code that calls `String.to_atom/1` on user input lets a
 stranger fill the memory of your server. Going from the known atom to a string
 avoids that.
 
-**`for` is an expression.** It is a comprehension, not a loop: it builds a new
+**`for` builds something.** It is a **comprehension**, not a loop: it makes a new
 collection, here a map because of `into: %{}`. An element that does not match
 `{:ok, value}` is skipped, which is how missing fields drop out.
 
 **`check/2` chooses by shape.** One clause matches the empty list and the other
 matches everything else.
+
+Two smaller things: `cond` runs the first branch whose condition is true, and `++`
+joins two lists.
 
 You may be wondering about Ecto, the library that usually does this work. It
 arrives with the database in lesson 10, and by then you will know which parts of
@@ -368,7 +378,8 @@ function takes a board as its first argument.
 
 Now for the biggest difference from object-oriented code. There, you would call a
 method such as `board.addUser(user)`, and the board itself would change. Nothing
-here changes the board. It cannot, because **no value in Elixir can be changed**.
+here changes the board. It cannot, because every value in Elixir is **immutable**:
+once made, it can never change.
 `Map.put` returns a new map, and `insert` returns a new board:
 
 ```elixir iex

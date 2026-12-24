@@ -49,6 +49,9 @@ Type the code, or copy it. Nothing is left out: new files appear in full, and
 changes appear as diffs, where a line starting with `+` is added and one starting
 with `-` is removed. A line starting with `$` is a command for your terminal.
 
+New terms are in **bold** where they are explained. The
+[glossary](00d-glossary.md) has them all in one place.
+
 Each lesson ends with exercises that have no answers here. The next lesson never
 depends on them, so do them on a branch.
 

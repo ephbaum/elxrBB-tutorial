@@ -1,0 +1,36 @@
+# Glossary
+
+The Elixir terms used so far, with the lesson that explains each one.
+
+| Term | Meaning | Lesson |
+| --- | --- | --- |
+| Alias | A line that lets you use a module's last name alone: `Slug` for `ElxrBB.Board.Slug` | [1](01-a-project-a-module-a-test.md) |
+| Anonymous function | A function without a name, written `fn n -> n + 1 end` or `&(&1 + 1)`, and called with a dot: `add.(1)` | [1](01-a-project-a-module-a-test.md) |
+| Arity | The number of arguments a function takes. `slugify/1` takes one | [1](01-a-project-a-module-a-test.md) |
+| Atom | A name that stands for itself, such as `:ok` | [1](01-a-project-a-module-a-test.md) |
+| BEAM | The virtual machine that runs Erlang and Elixir | [1](01-a-project-a-module-a-test.md) |
+| Binary | A sequence of bytes. Every Elixir string is one | [1](01-a-project-a-module-a-test.md) |
+| Clause | One of several definitions of the same function. The first that fits runs | [1](01-a-project-a-module-a-test.md) |
+| Comprehension | `for`, which builds a new collection from an existing one | [2](02-the-board-as-plain-data.md) |
+| Doctest | An `iex>` example in documentation that also runs as a test | [1](01-a-project-a-module-a-test.md) |
+| Guard | A condition after `when` that a clause must also meet | [1](01-a-project-a-module-a-test.md) |
+| Immutable | Unable to change. Every Elixir value is; "changing" one makes a new value | [2](02-the-board-as-plain-data.md) |
+| Keyword list | A list of pairs with atoms as keys: `[username: "is required"]` | [2](02-the-board-as-plain-data.md) |
+| List | Any number of values, in order: `[1, 2, 3]` | [2](02-the-board-as-plain-data.md) |
+| Macro | A function that receives code rather than its result, such as `assert` | [1](01-a-project-a-module-a-test.md) |
+| Map | Values looked up by key: `%{username: "ada"}` | [2](02-the-board-as-plain-data.md) |
+| Match | What `=` does: fit the value on the right to the pattern on the left | [2](02-the-board-as-plain-data.md) |
+| Mix | The build tool: creates projects, compiles, fetches libraries, runs tests | [1](01-a-project-a-module-a-test.md) |
+| Module | A named group of functions | [1](01-a-project-a-module-a-test.md) |
+| Module attribute | A value attached to a module with `@`, such as `@max_length` or `@doc` | [1](01-a-project-a-module-a-test.md) |
+| `nil` | No value | [1](01-a-project-a-module-a-test.md) |
+| OTP | The libraries that come with Erlang, used to build systems that keep running | [1](01-a-project-a-module-a-test.md) |
+| Pattern matching | Choosing code, or pulling out values, by the shape of the data | [1](01-a-project-a-module-a-test.md) |
+| Pin | `^`, which makes a pattern compare with a variable instead of filling it in | [2](02-the-board-as-plain-data.md) |
+| Pipe | `\|>`, which passes a value on as the first argument of the next call | [1](01-a-project-a-module-a-test.md) |
+| Raise | To throw an exception | [1](01-a-project-a-module-a-test.md) |
+| Sigil | Shorthand that starts with `~`, such as `~r/…/` for a regular expression | [1](01-a-project-a-module-a-test.md) |
+| Struct | A map with a name and a fixed set of keys | [2](02-the-board-as-plain-data.md) |
+| Tagged tuple | A tuple whose first element says what it is: `{:ok, user}` | [2](02-the-board-as-plain-data.md) |
+| Tuple | A few values in fixed positions: `{:ok, 1}` | [2](02-the-board-as-plain-data.md) |
+| `with` | Runs steps in order, and stops at the first one that does not match | [2](02-the-board-as-plain-data.md) |

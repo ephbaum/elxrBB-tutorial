@@ -11,7 +11,8 @@ they are built on.
 
 You should already know how to program, in any language. If yours is
 object-oriented, look out for the places where this lesson compares the two
-styles.
+styles. New Elixir terms are in **bold** where they are explained, and the
+[glossary](00d-glossary.md) collects them.
 
 ## Install Elixir
 
@@ -112,7 +113,8 @@ title |> String.downcase() |> String.replace(~r/[^a-z0-9]+/, "-")
 ```
 
 The second reads in the order that things happen. `~r/…/` is a regular
-expression.
+expression. The `~` marks a **sigil**, Elixir's shorthand for writing certain
+kinds of value.
 
 Now try it. `iex` is Elixir's interactive shell, and `-S mix` starts it with
 your project loaded:
@@ -131,7 +133,7 @@ iex> Slug.slugify("What's new?")
 "what-s-new-"
 ```
 
-`alias` lets you write `Slug` for the full name. The second result is not good
+An **alias** lets you write `Slug` for the full name. The second result is not good
 enough: the apostrophe left a hole, and the question mark left a tail.
 
 Keep this shell open as you work through the series. After you edit a file,
@@ -238,25 +240,109 @@ defmodule ElxrBB.Board.Slug do
 end
 ```
 
-The pipeline now reads as a list of decisions. Three of them need explaining.
+The pipeline now reads as a list of decisions. This version also uses several
+parts of Elixir for the first time, so take them one at a time.
 
-**Accents.** `String.normalize(:nfd)` splits "é" into "e" and a separate accent
-mark. The next line removes the marks (`\p{Mn}`) together with apostrophes, so
-"résumé" becomes "resume" and "What's" becomes "Whats".
+### Accents
 
-**One name, several clauses.** `or_untitled` is defined twice. Elixir tries the
-clauses from top to bottom and runs the first whose arguments match. The first
-matches only an empty string; the second matches anything and names it `slug`.
-This is **pattern matching**, and it often does the work of an `if` statement.
+`String.normalize(:nfd)` splits "é" into "e" and a separate accent mark. The next
+line removes the marks (`\p{Mn}`) together with apostrophes, so "résumé" becomes
+"resume" and "What's" becomes "Whats".
 
-**Guards.** `when byte_size(slug) <= @max_length` narrows a clause further.
-`truncate` leaves a short slug alone, and otherwise cuts it and drops the
-partial word at the end. `slugify` has a guard too. Passing it `nil` raises an
-error at that line, rather than producing an odd URL somewhere else.
+`:nfd` is an **atom**: a name that stands for itself. Elixir uses atoms where
+other languages use constants or enums. This one names a Unicode format.
 
-`@max_length` is a **module attribute**, used here as a constant. `defp` makes a
-function private to its module. `@spec` states the types, and the compiler does
-its own checking whether or not you write one.
+### Clauses
+
+`or_untitled` is defined twice. Each definition is a **clause** of the same
+function. Elixir tries them from top to bottom and runs the first one whose
+arguments match. The first clause matches only an empty string. The second matches
+anything, and names it `slug`.
+
+This is **pattern matching**: you describe the shape of the data, and Elixir picks
+the code that fits. It often does the work of an `if` statement.
+
+### Guards
+
+A pattern can say "an empty string", but it cannot say "a string of 72 bytes or
+fewer". For that you add a **guard**, which is a condition after the word `when`:
+
+```elixir excerpt=lib/elxrbb/board/slug.ex
+defp truncate(slug) when byte_size(slug) <= @max_length, do: slug
+```
+
+This clause runs only if the argument matches the pattern **and** the guard is
+true. Otherwise Elixir moves on to the next clause. The next clause of `truncate`
+has no guard, so it handles every slug that is too long: it cuts the slug, then
+drops the partial word at the end.
+
+You can try guards in `iex`. `fn … end` makes a function without a name, and it
+can have clauses too. You call it with a dot before the brackets:
+
+```elixir iex
+iex> describe = fn
+...>   "" -> "empty"
+...>   text when byte_size(text) <= 5 -> "short"
+...>   text when is_binary(text) -> "long"
+...>   _ -> "not text"
+...> end
+iex> describe.("")
+"empty"
+iex> describe.("hello")
+"short"
+iex> describe.("hello world")
+"long"
+iex> describe.(42)
+"not text"
+```
+
+`is_binary` asks whether a value is a string. Elixir stores a string as a
+**binary**, which is a sequence of bytes, and that is where the name comes from.
+`_` matches anything and ignores it.
+
+Look at what happened to `42`. `byte_size(42)` is an error, because a number has
+no bytes to count. In a guard, an error only means "this clause does not fit", so
+Elixir carried on to the next one.
+
+Guards run while Elixir is still choosing a clause, so they have to be quick and
+cannot change anything. Only a
+[fixed set of checks](https://hexdocs.pm/elixir/patterns-and-guards.html) is
+allowed: comparisons, arithmetic, `and`, `or`, `not`, and functions such as
+`is_binary` and `byte_size`. You cannot call `slugify` in a guard.
+
+### When no clause fits
+
+`slugify` has a guard too, `when is_binary(title)`, and no second clause to fall
+back on. So what happens if you pass it something that is not a string? Try `nil`,
+which is Elixir's word for "no value", like `null` in many other languages:
+
+```elixir iex
+iex> ElxrBB.Board.Slug.slugify(nil)
+** (FunctionClauseError) no function clause matching in ElxrBB.Board.Slug.slugify/1
+```
+
+Elixir **raises** an error, which is its term for throwing an exception. The code
+that was running stops there unless something handles the error. This one,
+`FunctionClauseError`, means that Elixir tried every clause and none of them
+fitted. You will meet it often.
+
+The `/1` is the function's **arity**: the number of arguments it takes. Elixir
+names functions this way, so `slugify/1` is "the `slugify` that takes one
+argument".
+
+The guard is there to make the mistake obvious. A topic with no title is a bug in
+whatever called `slugify`, and the error points at this function. Without the
+guard you would still get an error, but from somewhere inside `String.normalize`,
+which is harder to trace back.
+
+### The other new words
+
+- `@max_length` is a **module attribute**, used here as a constant. `@doc` and
+  `@moduledoc` are attributes too, and hold the documentation.
+- `defp` defines a private function, which only its own module can call. `def`
+  defines a public one.
+- `@spec` states the types that a function takes and returns. It is for readers
+  and tools; the compiler does its own checking whether or not you write one.
 
 ## Examples that cannot go stale
 
@@ -301,7 +387,8 @@ $ mix test
 Result: 9 passed (3 doctests, 6 tests)
 ```
 
-`doctest` turned the three examples into three tests. If someone changes the
+`doctest` turned the three examples into three tests. An example that runs as a
+test is called a **doctest**. If someone changes the
 function and forgets the documentation, the build fails.
 
 ## One command before every commit
@@ -390,7 +477,9 @@ jobs:
 - Functions live in modules, apart from the data they work on. A module holds no
   hidden state.
 - `|>` turns nested calls into a sequence.
-- Clauses and guards choose what runs by the shape of the data.
+- A function can have several clauses, and the first one that fits runs. The
+  pattern describes the shape of the data, and a guard adds a condition to it.
+- If no clause fits, Elixir raises a `FunctionClauseError`.
 - Examples in documentation can be tests.
 
 ## Exercises
