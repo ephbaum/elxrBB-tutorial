@@ -28,6 +28,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | GenServer | OTP's ready-made process for holding state and answering requests | [3](03-processes-hold-state.md) |
 | Guard | A condition after `when` that a clause must also meet | [1](01-a-project-a-module-a-test.md) |
 | Head and tail | The first element of a list, and the list of all the others: `[head \| tail]` | [5](05-threads-edits-and-soft-deletion.md) |
+| Heartbeat | A small message sent at regular times, to show that the sender is still there | [7](07-presence.md) |
 | Immutable | Unable to change. Every Elixir value is; "changing" one makes a new value | [2](02-the-board-as-plain-data.md) |
 | Keyword list | A list of pairs with atoms as keys: `[username: "is required"]` | [2](02-the-board-as-plain-data.md) |
 | Link | A tie between two processes: if one crashes, so does the other | [3](03-processes-hold-state.md) |
@@ -65,4 +66,5 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Tail call | A call that is the last thing a function does, so it takes no extra memory | [3](03-processes-hold-state.md) |
 | Task | A process that does one job and sends back the result | [3](03-processes-hold-state.md) |
 | Tuple | A few values in fixed positions: `{:ok, 1}` | [2](02-the-board-as-plain-data.md) |
+| WebSocket | A connection between a browser and a server that stays open in both directions | [7](07-presence.md) |
 | `with` | Runs steps in order, and stops at the first one that does not match | [2](02-the-board-as-plain-data.md) |

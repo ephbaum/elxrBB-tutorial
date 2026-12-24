@@ -5,11 +5,11 @@ build on top of a database, and here you will need about 20 lines of working cod
 
 Start in the project from [lesson 6](06-events.md).
 
-## The usual way
+## The low-tech way
 
-HTTP has no "goodbye". Someone asks for a page, gets it, and the server hears no
-more from them. They may be reading, or they may have closed the laptop. So a
-typical forum does this:
+Plain HTTP has no "goodbye". Someone asks for a page, gets it, and the server hears
+no more from them. They may be reading, or they may have closed the laptop. A forum
+that has only page loads to go on usually does this:
 
 1. Each time someone loads a page, write the time to a `last_seen_at` column.
 2. Treat everyone seen in the last five minutes as online.
@@ -19,10 +19,34 @@ That is a database write for every page view, and the answer is still a guess. F
 up to five minutes, someone who has left is shown as online. Someone who spends ten
 minutes on a long topic is shown as gone.
 
+It is simple, and it works anywhere. If all you want is "active today", it is still
+a good choice.
+
+## Keep the line open
+
+A **WebSocket** removes most of the guesswork. It is a connection between the browser
+and the server that stays open, and either side can send a message at any time. The
+server no longer has to work out who is there from old page loads:
+
+- **Closing.** When a tab is closed, the connection closes, and the server knows
+  within moments.
+- **Heartbeats.** If a laptop loses its network, nothing says goodbye. So the browser
+  sends a small message at regular times, and the server gives up when they stop.
+  Phoenix sends one every 30 seconds, and closes a connection that has been silent
+  for 60.
+- **Activity.** An open tab does not mean that someone is looking at it. The browser
+  can also report that the tab is hidden, or that nobody has touched the keyboard for
+  a while. That is how chat programs tell "online" from "away".
+
+You still need somewhere to keep the answer. Many systems store it in a fast shared
+database such as Redis, where each entry expires unless a heartbeat renews it. On the
+BEAM there is a shorter way.
+
 ## A page is a process
 
-From lesson 9, every open page will have a process on the server for as long as it
-is open. Phoenix calls this LiveView. When the tab closes, the process ends.
+From lesson 9, every open page will have a WebSocket, and a process on the server at
+the other end of it. Phoenix calls this LiveView. When the connection closes, or its
+heartbeats stop, the process ends.
 
 So the question "is Ada online?" becomes "is there a live process that belongs to
 Ada?" The BEAM always knows which processes are alive. In lesson 6 you used `:pg`,
@@ -173,8 +197,8 @@ open.
 `:pg` shares its groups between nodes, so people on every node are in the list. If a
 node goes away, all of its processes go with it, and the others remove them.
 
-That is worth a test, because the usual way gets this wrong. If a server dies there,
-its rows stay behind until they are too old. Edit `test/elxrbb/cluster_test.exs`:
+That is worth a test, because it is easy to get wrong. When presence is stored in a
+table, the rows of a dead server stay behind until they are too old. Edit `test/elxrbb/cluster_test.exs`:
 
 ```diff file=test/elxrbb/cluster_test.exs
 @@ -2,7 +2,7 @@
@@ -230,6 +254,24 @@ default.
 other, each believes that the other is gone and shows only its own people. When the
 connection returns, the lists are joined again. For a list of who is online that is
 fine. For something like a bank balance it would not be.
+
+## Where this fits
+
+This is a simple version of presence. It knows one thing, which is whether someone
+has a page open. For a forum that is enough. Larger systems add more:
+
+- **More detail.** `Phoenix.Presence` comes with Phoenix. It keeps extra information
+  with each person, such as "away" or "typing", and sends browsers only what changed.
+  It does not use `:pg`. Each node keeps its own list and regularly tells the others
+  what is new.
+- **Patience.** On a train, a phone may lose its connection and return five seconds
+  later. Here that person leaves and enters again, and the list flickers. Many
+  systems wait a little before they show that someone has left.
+- **Activity.** Our list counts a tab that was forgotten yesterday. You would need the
+  signals from the browser that are described above.
+
+All of them rest on the same idea as the code in this lesson: a connection has a
+process, and when the process ends, the person has left.
 
 ## Test it
 
@@ -332,6 +374,8 @@ the counts that you can afford to get slightly wrong.
 - Do not write code to tidy up when the BEAM already does it.
 - Events are for what happened. Presence is for what is true now. Do not use one to
   imitate the other.
+- A stored "last seen" time is a guess. An open connection with heartbeats is much
+  closer to the truth. Whether anyone is looking at the page is a third question.
 - In a cluster, "gone" and "cannot be reached" look the same.
 
 ## Exercises
@@ -340,7 +384,10 @@ the counts that you can afford to get slightly wrong.
 2. `users/2` looks through every group on every board. How would you find the
    readers of one topic if there were 50,000 groups? Think about what the group's
    name would have to be.
-3. Add "Bob is typing" to a topic. Which process should enter, where, and when should
+3. Suppose the browser tells a page's process when its tab is hidden and when it is
+   shown again. How would you list Ada as "away"? She may have two tabs, and only one
+   of them hidden.
+4. Add "Bob is typing" to a topic. Which process should enter, where, and when should
    it leave?
 
 ---
