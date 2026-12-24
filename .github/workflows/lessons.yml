@@ -11,6 +11,17 @@ permissions:
 jobs:
   replay:
     runs-on: ubuntu-24.04
+    services:
+      # From lesson 10 on, the application needs a database.
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 2s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/checkout@v5

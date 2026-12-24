@@ -508,8 +508,8 @@ Three things are different from lesson 3:
   was saved.
 
 The functions that you call are the same as before. You can change how a board is
-kept without the people who use it knowing, and lesson 10 will do that again with
-a database.
+kept without the people who use it knowing. In lesson 10 a database will take the
+place of this table.
 
 The state is now a map with two entries, and `%{state | board: board}` returns a
 copy with one of them replaced.

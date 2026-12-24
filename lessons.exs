@@ -18,5 +18,7 @@
   # Lesson 8
   {"docs/08-counters.md", "9f30eac466cac729c2a82b722809bf05fbe50873"},
   # Lesson 9
-  {"docs/09-phoenix-in-front.md", "14f7619c2b86b6818d4e3b1b7c38443d634dbc61"}
+  {"docs/09-phoenix-in-front.md", "14f7619c2b86b6818d4e3b1b7c38443d634dbc61"},
+  # Lesson 10
+  {"docs/10-postgresql-behind.md", "4214aa6b259c01274407d6cada70166ae4c6230b"}
 ]

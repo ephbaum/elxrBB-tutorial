@@ -13,7 +13,7 @@ framework arrives, you will know what it is doing for you.
 
 ## Where it stands
 
-Nine of the sixteen planned lessons are written. The
+Ten of the sixteen planned lessons are written. The
 [outline](docs/00a-outline.md) lists the rest.
 
 The finished code for each lesson is in
@@ -26,7 +26,8 @@ lessons as a reader would: it runs the commands, writes the files, applies the
 edits and checks the `iex` sessions. The result has to pass its tests and match
 the application exactly.
 
-To do the same on your machine, with Elixir, `patch` and a network connection:
+To do the same on your machine, you need Elixir, `patch`, a network connection and
+the PostgreSQL from [lesson 10](docs/10-postgresql-behind.md):
 
 ```console
 $ elixir bin/replay.exs --app ../elxrBB

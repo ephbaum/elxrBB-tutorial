@@ -1170,8 +1170,8 @@ now, you should recognize most of it.
 ## What is missing
 
 Stop `iex` and start it again, and the forum is empty. It is time for a database. In
-lesson 10, PostgreSQL takes the place of the store. The pages from this lesson should
-not have to change.
+lesson 10, PostgreSQL takes the place of the store. The pages from this lesson will
+hardly have to change.
 
 ## What to take away
 
@@ -1194,5 +1194,4 @@ not have to change.
 
 ---
 
-Next: Lesson 10, "PostgreSQL behind". It is
-[planned](00a-outline.md) but not written yet.
+Next: [Lesson 10, "PostgreSQL behind"](10-postgresql-behind.md).
