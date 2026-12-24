@@ -33,8 +33,12 @@ system that does not is hard to change. Lesson 13 is where that pays off.
 
 ## What you need
 
-You should be comfortable with programming, a terminal and Git. The comparisons
-are with PHP, but you do not need to know it well. You do not need any Elixir.
+You should be comfortable with programming, a terminal and Git. You do not need
+any Elixir, or any other functional language.
+
+Some lessons compare functional code with object-oriented code, because that is
+the style most people learn first. Those comparisons explain the idea in general
+terms and do not assume a particular language or framework.
 
 ## How to read a lesson
 

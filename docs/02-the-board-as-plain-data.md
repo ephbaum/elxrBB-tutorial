@@ -11,10 +11,10 @@ Start in the project from [lesson 1](01-a-project-a-module-a-test.md).
 
 ## Data has no methods
 
-In PHP you might write a `User` class whose constructor throws when the username
-is bad. In Elixir the data and the functions are separate. A **struct** is a map
-with a fixed set of keys, and it does nothing by itself. Functions in a module
-create and change it.
+In object-oriented code, a `User` class would hold a user's data, check it in a
+constructor, and offer methods to change it. In Elixir the data and the functions
+are separate. A **struct** is a map with a fixed set of keys, and it does nothing
+by itself. Functions in a module create structs and work on them.
 
 When something can go wrong in an ordinary way, a function returns a value that
 says so, instead of throwing:
@@ -117,8 +117,7 @@ end
 Three parts of this module are worth a second look.
 
 **`take/2` lists what is allowed.** A form can send any field it likes,
-including `role=admin`. Only the fields that a record asks for get through. In
-Laravel this job belongs to `$fillable`.
+including `role=admin`. Only the fields that a record asks for get through.
 
 It also accepts string keys without turning them into atoms. Atoms are never
 garbage collected, so code that calls `String.to_atom/1` on user input lets a
@@ -212,9 +211,9 @@ filled in; if not, the line raises. So this line says "I expect success, and I
 want to know at once if I was wrong". That suits `iex` and tests. In code that
 has to handle both results, you will use `with` or `case`.
 
-The regular expression uses `\A` and `\z` rather than `^` and `$`. In both PHP
-and Elixir, `$` also matches just before a final newline, so it would let
-`"ada\n"` through a check that did not trim first.
+The regular expression uses `\A` and `\z` rather than `^` and `$`. In Elixir, `$`
+also matches just before a final newline, so it would let `"ada\n"` through a
+check that did not trim first.
 
 ## Forums
 
@@ -367,9 +366,10 @@ end
 The board is a struct with one map for each kind of record, keyed by id. Every
 function takes a board as its first argument.
 
-Now for the part that differs most from PHP. Nothing here changes the board. It
-cannot, because **no value in Elixir can be changed**. `Map.put` returns a new
-map, and `insert` returns a new board:
+Now for the biggest difference from object-oriented code. There, you would call a
+method such as `board.addUser(user)`, and the board itself would change. Nothing
+here changes the board. It cannot, because **no value in Elixir can be changed**.
+`Map.put` returns a new map, and `insert` returns a new board:
 
 ```elixir iex
 iex> alias ElxrBB.Board
@@ -595,7 +595,7 @@ Now teach the board about them. Edit `lib/elxrbb/board.ex`:
 This is `with` doing its real job. Read `create_topic` from top to bottom: the
 forum exists, the author exists, the topic is valid, the post is valid. Only then
 is anything stored. Whichever step fails first, its error is what the caller
-gets. In PHP this would be four early returns, or a `try` block.
+gets. Without `with`, you would need four nested `case` expressions.
 
 The order also protects a rule. A topic without an opening post would be a page
 with nothing on it, so both parts are checked before either is stored. There is
@@ -791,10 +791,9 @@ iex> {length(Board.list_posts(one, topic.id)), length(Board.list_posts(two, topi
 Now there are two boards. Each has one of the replies, and neither has both.
 Something has to own the current board and accept changes one at a time.
 
-In PHP that something is nearly always the database, because everything else
-disappears when the request ends. On the BEAM you have another choice: a
-**process** that stays alive and holds the board. In lesson 3 you will write one
-by hand.
+In many web applications that something is the database. On the BEAM you have
+another choice: a **process** that stays alive, holds the board and handles one
+request at a time. In lesson 3 you will write one by hand.
 
 ## What to take away
 

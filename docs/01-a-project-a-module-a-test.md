@@ -5,9 +5,13 @@ turns a topic title such as "What's new in Elixir?" into `whats-new-in-elixir`
 for its URL. It is a small job, and it needs most of the Elixir you will use
 every day.
 
-There is no Phoenix yet, and no database. If you have worked in a finished
-Elixir system, you have probably seen those first and the language second. This
-series goes the other way round.
+There is no Phoenix yet, and no database. Many introductions to Elixir begin with
+them. This series begins with the language, and adds them once you can see what
+they are built on.
+
+You should already know how to program, in any language. If yours is
+object-oriented, look out for the places where this lesson compares the two
+styles.
 
 ## Install Elixir
 
@@ -26,7 +30,7 @@ often years old.
 
 Two names, because there are two things. **Erlang/OTP** is the virtual machine,
 called the BEAM, plus the libraries that come with it. **Elixir** is a language
-that compiles to run on it, much as Kotlin runs on the JVM.
+that compiles to run on that machine.
 
 ```console run
 $ elixir --version
@@ -39,15 +43,16 @@ $ mix new elxrbb --module ElxrBB
 $ cd elxrbb
 ```
 
-`mix` is Composer, a task runner and a test runner in one command. The
-application's name has to be lowercase, so `--module` tells Mix how to
+`mix` is Elixir's build tool, and it comes with the language. It creates
+projects, fetches the libraries they depend on, compiles them and runs their
+tests. The application's name has to be lowercase, so `--module` tells Mix how to
 capitalise the code: `ElxrBB`, not `Elxrbb`.
 
 These are the parts that matter now:
 
 | Path | What it is |
 | --- | --- |
-| `mix.exs` | The project's definition, like `composer.json`, but written in Elixir |
+| `mix.exs` | The project's name, version, dependencies and settings, written in Elixir |
 | `lib/` | Code that is compiled |
 | `test/` | Tests, in `.exs` files that run without being compiled to disk |
 | `.formatter.exs` | Settings for `mix format`, which ends arguments about layout |
@@ -78,10 +83,16 @@ defmodule ElxrBB.Board.Slug do
 end
 ```
 
-A **module** is a named group of functions. It is not a class: it has no
-instances, no constructor and no `$this`. Data goes in as arguments, and a new
-value comes out. The last expression is the return value, so there is no
-`return`.
+A **module** is a named group of functions. The last expression in a function is
+its return value, so there is no `return` keyword.
+
+This is the first difference from object-oriented code. There, an object keeps
+data and the methods that work on it together, and a method can change the object
+it belongs to. You might write `title.slugify()`. Here, a module holds only
+functions. It has no instances and remembers nothing between calls. You pass the
+title in, and a new value comes out: `Slug.slugify(title)`. Given the same title,
+this function always gives the same answer, so there is nothing to set up before
+you test it.
 
 `|>` is the **pipe**. It passes the value on its left as the first argument of
 the call on its right, so these two lines mean the same thing:
@@ -145,9 +156,9 @@ $ mix test
 Result: 1/3 passed
 ```
 
-`assert` is worth a closer look. In PHPUnit you pick `assertEquals`,
-`assertSame` or `assertCount` so that a failure can explain itself. Here you
-write an ordinary comparison, and the failure still shows both sides:
+`assert` is worth a closer look. Many test libraries have a separate function for
+each kind of check, so that a failure can explain itself. Here you write an
+ordinary comparison, and the failure still shows both sides:
 
 ```text
 code:  assert Slug.slugify("What's new?") == "whats-new"
@@ -225,8 +236,7 @@ mark. The next line removes the marks (`\p{Mn}`) together with apostrophes, so
 **One name, several clauses.** `or_untitled` is defined twice. Elixir tries the
 clauses from top to bottom and runs the first whose arguments match. The first
 matches only an empty string; the second matches anything and names it `slug`.
-This is **pattern matching**, and it replaces many of the `if` statements you
-would write in PHP.
+This is **pattern matching**, and it often does the work of an `if` statement.
 
 **Guards.** `when byte_size(slug) <= @max_length` narrows a clause further.
 `truncate` leaves a short slug alone, and otherwise cuts it and drops the
@@ -366,7 +376,8 @@ jobs:
 
 ## What to take away
 
-- Functions live in modules and work on values. Nothing holds hidden state.
+- Functions live in modules, apart from the data they work on. A module holds no
+  hidden state.
 - `|>` turns nested calls into a sequence.
 - Clauses and guards choose what runs by the shape of the data.
 - Examples in documentation can be tests.

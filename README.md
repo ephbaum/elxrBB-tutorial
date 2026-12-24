@@ -3,8 +3,8 @@
 Build a bulletin board in Elixir, from the first module to a deployment on two
 servers.
 
-This is for developers who already know how to program, perhaps in PHP, and who
-want to understand Elixir from the bottom up. You will write a process by hand
+This is for people who can already program, in any language, and who want to
+understand Elixir from the bottom up. You will write a process by hand
 before you use a GenServer, and use OTP before you use Phoenix. When the
 framework arrives, you will know what it is doing for you.
 
