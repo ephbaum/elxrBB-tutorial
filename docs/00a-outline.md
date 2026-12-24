@@ -1,0 +1,38 @@
+# Outline
+
+A lesson is written after its code works, so everything marked "planned" may
+still change.
+
+## Elixir and OTP
+
+| # | Lesson | What you learn | Status |
+| --- | --- | --- | --- |
+| 1 | [A project, a module, a test](01-a-project-a-module-a-test.md) | Pipes, clauses, guards and doctests | Written |
+| 2 | [The board as plain data](02-the-board-as-plain-data.md) | Structs, `with`, matching and immutability | Written |
+| 3 | Processes hold state | `spawn` and `receive`, then a GenServer | Planned |
+| 4 | Supervision and ETS | What a crash loses, and what survives it | Planned |
+| 5 | Threads, edits and soft deletion | Recursion, and rules that protect other people's posts | Planned |
+| 6 | Events | Naming what happened and publishing it to other nodes with `:pg` | Planned |
+| 7 | Presence | Who is online, with no table and no clean-up job | Planned |
+| 8 | Counters | Counting page views without a database write for each | Planned |
+
+## The usual stack
+
+| # | Lesson | What you learn | Status |
+| --- | --- | --- | --- |
+| 9 | Phoenix in front | LiveView as one more process that receives events | Planned |
+| 10 | PostgreSQL behind | Ecto, migrations, and replacing the store without changing the board | Planned |
+| 11 | Reliable events with Oban | Saving a change and its follow-up work together; safe retries | Planned |
+| 12 | Accounts and ownership | `phx.gen.auth`, and who may change what | Planned |
+
+## A board you could run
+
+| # | Lesson | What you learn | Status |
+| --- | --- | --- | --- |
+| 13 | Notifications | Adding a feature by listening to events that already exist | Planned |
+| 14 | Roles and moderation | Permissions, and an audit trail built from events | Planned |
+| 15 | Pagination and search | Queries that stay fast on a large forum | Planned |
+| 16 | A clustered deployment | Releases, migrations, TLS and rate limits on two nodes | Planned |
+
+Possible extensions after that: voting, Markdown, avatars, private messages and
+an admin dashboard.

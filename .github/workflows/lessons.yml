@@ -1,0 +1,25 @@
+name: Lessons
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: ephbaum/elxrBB
+          path: app
+          fetch-depth: 0
+      - uses: erlef/setup-beam@v1
+        with:
+          version-file: app/.tool-versions
+          version-type: strict
+      - run: elixir bin/replay.exs --app app
