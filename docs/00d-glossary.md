@@ -11,8 +11,10 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Application | A set of modules that OTP can start and stop as a unit. Your project is one | [4](04-supervision-and-ets.md) |
 | Arity | The number of arguments a function takes. `slugify/1` takes one | [1](01-a-project-a-module-a-test.md) |
 | Assigns | The values that a page or component can show, written `@name` | [9](09-phoenix-in-front.md) |
+| At least once | A promise that work is never lost, although it may be done twice | [11](11-reliable-events-with-oban.md) |
 | Atom | A name that stands for itself, such as `:ok` | [1](01-a-project-a-module-a-test.md) |
 | Atomic | Done as a single step, so that nothing can happen halfway through | [8](08-counters.md) |
+| Backoff | Waiting longer after each failure before trying again | [11](11-reliable-events-with-oban.md) |
 | BEAM | The virtual machine that runs Erlang and Elixir | [1](01-a-project-a-module-a-test.md) |
 | Behaviour | A set of callbacks that a module agrees to provide, like an interface | [3](03-processes-hold-state.md) |
 | Binary | A sequence of bytes. Every Elixir string is one | [1](01-a-project-a-module-a-test.md) |
@@ -38,8 +40,10 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Head and tail | The first element of a list, and the list of all the others: `[head \| tail]` | [5](05-threads-edits-and-soft-deletion.md) |
 | Heartbeat | A small message sent at regular times, to show that the sender is still there | [7](07-presence.md) |
 | HEEx | HTML with Elixir in it, written with `~H` | [9](09-phoenix-in-front.md) |
+| Idempotent | Safe to do twice, with the same result as doing it once | [11](11-reliable-events-with-oban.md) |
 | Immutable | Unable to change. Every Elixir value is; "changing" one makes a new value | [2](02-the-board-as-plain-data.md) |
 | Index | A structure that lets the database find rows without reading them all | [10](10-postgresql-behind.md) |
+| Job | A piece of work saved in the database, to be done soon and tried again if it fails | [11](11-reliable-events-with-oban.md) |
 | Keyword list | A list of pairs with atoms as keys: `[username: "is required"]` | [2](02-the-board-as-plain-data.md) |
 | Link | A tie between two processes: if one crashes, so does the other | [3](03-processes-hold-state.md) |
 | List | Any number of values, in order: `[1, 2, 3]` | [2](02-the-board-as-plain-data.md) |
@@ -58,6 +62,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | N+1 problem | Fetching a list, and then one more query for each item in it | [10](10-postgresql-behind.md) |
 | `nil` | No value | [1](01-a-project-a-module-a-test.md) |
 | Node | A running BEAM. Nodes can connect and send each other messages | [6](06-events.md) |
+| Oban | A library that keeps jobs in the database and runs them | [11](11-reliable-events-with-oban.md) |
 | OTP | The libraries that come with Erlang, used to build systems that keep running | [1](01-a-project-a-module-a-test.md) |
 | Pattern matching | Choosing code, or pulling out values, by the shape of the data | [1](01-a-project-a-module-a-test.md) |
 | Pid | The identifier of a process, used to send it messages | [3](03-processes-hold-state.md) |
@@ -69,6 +74,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Process | A piece of running code with its own memory, managed by the BEAM | [3](03-processes-hold-state.md) |
 | Protocol | A function whose code depends on the type of the value, open to new types | [9](09-phoenix-in-front.md) |
 | Publish and subscribe | Sending a message to whoever has asked for it, without knowing who they are | [6](06-events.md) |
+| Queue | A named line of jobs, with a limit on how many run at once | [11](11-reliable-events-with-oban.md) |
 | Raise | To throw an exception | [1](01-a-project-a-module-a-test.md) |
 | Recursion | A function that handles one piece of the data and calls itself for the rest | [5](05-threads-edits-and-soft-deletion.md) |
 | Reference | A unique value, used to match a reply to its request | [3](03-processes-hold-state.md) |
@@ -88,5 +94,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Task | A process that does one job and sends back the result | [3](03-processes-hold-state.md) |
 | Transaction | A group of changes that all happen, or none do | [10](10-postgresql-behind.md) |
 | Tuple | A few values in fixed positions: `{:ok, 1}` | [2](02-the-board-as-plain-data.md) |
+| Webhook | An address that a program sends a request to when something happens | [11](11-reliable-events-with-oban.md) |
 | WebSocket | A connection between a browser and a server that stays open in both directions | [7](07-presence.md) |
 | `with` | Runs steps in order, and stops at the first one that does not match | [2](02-the-board-as-plain-data.md) |
+| Worker | A module that knows how to do one kind of job | [11](11-reliable-events-with-oban.md) |

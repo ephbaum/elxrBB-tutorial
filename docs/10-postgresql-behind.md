@@ -1918,5 +1918,4 @@ transaction as the post.
 
 ---
 
-Next: Lesson 11, "Reliable events with Oban". It is
-[planned](00a-outline.md) but not written yet.
+Next: [Lesson 11, "Reliable events with Oban"](11-reliable-events-with-oban.md).

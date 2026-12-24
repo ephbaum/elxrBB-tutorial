@@ -20,5 +20,7 @@
   # Lesson 9
   {"docs/09-phoenix-in-front.md", "14f7619c2b86b6818d4e3b1b7c38443d634dbc61"},
   # Lesson 10
-  {"docs/10-postgresql-behind.md", "4214aa6b259c01274407d6cada70166ae4c6230b"}
+  {"docs/10-postgresql-behind.md", "4214aa6b259c01274407d6cada70166ae4c6230b"},
+  # Lesson 11
+  {"docs/11-reliable-events-with-oban.md", "3dea46f6fa19b312cc368432a22dde03e896fd6c"}
 ]

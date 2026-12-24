@@ -22,7 +22,7 @@ still change.
 | --- | --- | --- | --- |
 | 9 | [Phoenix in front](09-phoenix-in-front.md) | LiveView as one more process that receives events | Written |
 | 10 | [PostgreSQL behind](10-postgresql-behind.md) | Ecto, migrations, transactions, and when you do not need a process | Written |
-| 11 | Reliable events with Oban | Saving a change and its follow-up work together; safe retries | Planned |
+| 11 | [Reliable events with Oban](11-reliable-events-with-oban.md) | Saving a change and its follow-up work together; safe retries | Written |
 | 12 | Accounts and ownership | `phx.gen.auth`, and who may change what | Planned |
 
 ## A board you could run
