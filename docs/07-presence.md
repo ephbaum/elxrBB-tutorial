@@ -112,17 +112,26 @@ that **happened**. This is about what is **true now**, and you can always ask ag
 `lib/elxrbb/application.ex`:
 
 ```diff file=lib/elxrbb/application.ex
-@@ -13,7 +13,8 @@
+@@ -8,10 +8,12 @@
+   @impl true
+   def start(_type, _args) do
+     # Each child needs the ones above it, and restarts if one of them does. The
+-    # store needs nothing, so no other crash can reach the data.
++    # store needs nothing, so no other crash can reach the data. Presence is above
++    # the server, because open pages stay open when the server crashes.
+     children = [
        {ElxrBB.Board.Store, :board},
        ElxrBB.Events,
++      ElxrBB.Presence,
        {ElxrBB.Board.Server, :board},
--      {ElxrBB.Board.Recent, board: :board, name: ElxrBB.Board.Recent}
-+      {ElxrBB.Board.Recent, board: :board, name: ElxrBB.Board.Recent},
-+      ElxrBB.Presence
+       {ElxrBB.Board.Recent, board: :board, name: ElxrBB.Board.Recent}
      ]
- 
-     Supervisor.start_link(children, strategy: :rest_for_one, name: ElxrBB.Supervisor)
 ```
+
+Its place in the list matters. If it were below the server, a crash of the server
+would restart it with an empty list. Everyone's pages would still be open, but
+nobody would be shown as online. Before you add a child to a `:rest_for_one` list,
+ask what should happen to it when each of the ones above it stops.
 
 ## Use it
 
@@ -336,5 +345,4 @@ the counts that you can afford to get slightly wrong.
 
 ---
 
-Next: Lesson 8, "Counters". It is
-[planned](00a-outline.md) but not written yet.
+Next: [Lesson 8, "Counters"](08-counters.md).

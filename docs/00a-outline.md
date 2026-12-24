@@ -14,7 +14,7 @@ still change.
 | 5 | [Threads, edits and soft deletion](05-threads-edits-and-soft-deletion.md) | Recursion, and rules that protect other people's posts | Written |
 | 6 | [Events](06-events.md) | Naming what happened and publishing it to other nodes with `:pg` | Written |
 | 7 | [Presence](07-presence.md) | Who is online, with no table and no clean-up job | Written |
-| 8 | Counters | Counting page views without a database write for each | Planned |
+| 8 | [Counters](08-counters.md) | Counting page views without a database write for each | Written |
 
 ## The usual stack
 

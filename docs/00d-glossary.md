@@ -11,6 +11,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Application | A set of modules that OTP can start and stop as a unit. Your project is one | [4](04-supervision-and-ets.md) |
 | Arity | The number of arguments a function takes. `slugify/1` takes one | [1](01-a-project-a-module-a-test.md) |
 | Atom | A name that stands for itself, such as `:ok` | [1](01-a-project-a-module-a-test.md) |
+| Atomic | Done as a single step, so that nothing can happen halfway through | [8](08-counters.md) |
 | BEAM | The virtual machine that runs Erlang and Elixir | [1](01-a-project-a-module-a-test.md) |
 | Behaviour | A set of callbacks that a module agrees to provide, like an interface | [3](03-processes-hold-state.md) |
 | Binary | A sequence of bytes. Every Elixir string is one | [1](01-a-project-a-module-a-test.md) |
@@ -22,6 +23,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Doctest | An `iex>` example in documentation that also runs as a test | [1](01-a-project-a-module-a-test.md) |
 | ETS | In-memory tables, built into the BEAM, that many processes can read at once | [4](04-supervision-and-ets.md) |
 | Event | A record of something that has happened, such as `:reply_posted` | [6](06-events.md) |
+| Exit signal | What a process receives when a linked process crashes, or when it is told to stop | [8](08-counters.md) |
 | Exit | How a process stops because of a problem | [3](03-processes-hold-state.md) |
 | GenServer | OTP's ready-made process for holding state and answering requests | [3](03-processes-hold-state.md) |
 | Guard | A condition after `when` that a clause must also meet | [1](01-a-project-a-module-a-test.md) |
@@ -52,6 +54,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Raise | To throw an exception | [1](01-a-project-a-module-a-test.md) |
 | Recursion | A function that handles one piece of the data and calls itself for the rest | [5](05-threads-edits-and-soft-deletion.md) |
 | Reference | A unique value, used to match a reply to its request | [3](03-processes-hold-state.md) |
+| Rescue | To catch an exception and carry on | [8](08-counters.md) |
 | Sigil | Shorthand that starts with `~`, such as `~r/…/` for a regular expression | [1](01-a-project-a-module-a-test.md) |
 | Soft deletion | Marking a record as deleted instead of removing it | [5](05-threads-edits-and-soft-deletion.md) |
 | State | What a process carries from one message to the next | [3](03-processes-hold-state.md) |

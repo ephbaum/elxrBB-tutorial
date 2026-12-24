@@ -14,5 +14,7 @@
   # Lesson 6
   {"docs/06-events.md", "cc87a5abfef0bfef68507d27297358212b1d0860"},
   # Lesson 7
-  {"docs/07-presence.md", "f671a78b8e2cfe97ce9a61c63b46a833338636e2"}
+  {"docs/07-presence.md", "3c9eba96e228135c5c2b22ea5721746e3691ad27"},
+  # Lesson 8
+  {"docs/08-counters.md", "9f30eac466cac729c2a82b722809bf05fbe50873"}
 ]
