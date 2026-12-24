@@ -10,5 +10,7 @@
   # Lesson 4
   {"docs/04-supervision-and-ets.md", "28a5dec7eb04ecb68e14bdaba3ba7584cffdf4fc"},
   # Lesson 5
-  {"docs/05-threads-edits-and-soft-deletion.md", "ff4664ffd129b014060e55e610dd9526ac3520d2"}
+  {"docs/05-threads-edits-and-soft-deletion.md", "ff4664ffd129b014060e55e610dd9526ac3520d2"},
+  # Lesson 6
+  {"docs/06-events.md", "cc87a5abfef0bfef68507d27297358212b1d0860"}
 ]

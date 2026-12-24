@@ -670,5 +670,4 @@ happened, and anyone who is interested can listen.
 
 ---
 
-Next: Lesson 6, "Events". It is
-[planned](00a-outline.md) but not written yet.
+Next: [Lesson 6, "Events"](06-events.md).

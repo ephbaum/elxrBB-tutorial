@@ -4,6 +4,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 
 | Term | Meaning | Lesson |
 | --- | --- | --- |
+| `:pg` | Erlang's process groups: named groups that processes join, shared between nodes | [6](06-events.md) |
 | Alias | A line that lets you use a module's last name alone: `Slug` for `ElxrBB.Board.Slug` | [1](01-a-project-a-module-a-test.md) |
 | Anonymous function | A function without a name, written `fn n -> n + 1 end` or `&(&1 + 1)`, and called with a dot: `add.(1)` | [1](01-a-project-a-module-a-test.md) |
 | Application | A set of modules that OTP can start and stop as a unit. Your project is one | [4](04-supervision-and-ets.md) |
@@ -16,8 +17,10 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Child | A process that a supervisor starts and looks after | [4](04-supervision-and-ets.md) |
 | Clause | One of several definitions of the same function. The first that fits runs | [1](01-a-project-a-module-a-test.md) |
 | Comprehension | `for`, which builds a new collection from an existing one | [2](02-the-board-as-plain-data.md) |
+| Cookie | The secret that nodes must share before they can connect | [6](06-events.md) |
 | Doctest | An `iex>` example in documentation that also runs as a test | [1](01-a-project-a-module-a-test.md) |
 | ETS | In-memory tables, built into the BEAM, that many processes can read at once | [4](04-supervision-and-ets.md) |
+| Event | A record of something that has happened, such as `:reply_posted` | [6](06-events.md) |
 | Exit | How a process stops because of a problem | [3](03-processes-hold-state.md) |
 | GenServer | OTP's ready-made process for holding state and answering requests | [3](03-processes-hold-state.md) |
 | Guard | A condition after `when` that a clause must also meet | [1](01-a-project-a-module-a-test.md) |
@@ -36,12 +39,14 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Module | A named group of functions | [1](01-a-project-a-module-a-test.md) |
 | Monitor | A request to be told when another process ends | [3](03-processes-hold-state.md) |
 | `nil` | No value | [1](01-a-project-a-module-a-test.md) |
+| Node | A running BEAM. Nodes can connect and send each other messages | [6](06-events.md) |
 | OTP | The libraries that come with Erlang, used to build systems that keep running | [1](01-a-project-a-module-a-test.md) |
 | Pattern matching | Choosing code, or pulling out values, by the shape of the data | [1](01-a-project-a-module-a-test.md) |
 | Pid | The identifier of a process, used to send it messages | [3](03-processes-hold-state.md) |
 | Pin | `^`, which makes a pattern compare with a variable instead of filling it in | [2](02-the-board-as-plain-data.md) |
 | Pipe | `\|>`, which passes a value on as the first argument of the next call | [1](01-a-project-a-module-a-test.md) |
 | Process | A piece of running code with its own memory, managed by the BEAM | [3](03-processes-hold-state.md) |
+| Publish and subscribe | Sending a message to whoever has asked for it, without knowing who they are | [6](06-events.md) |
 | Raise | To throw an exception | [1](01-a-project-a-module-a-test.md) |
 | Recursion | A function that handles one piece of the data and calls itself for the rest | [5](05-threads-edits-and-soft-deletion.md) |
 | Reference | A unique value, used to match a reply to its request | [3](03-processes-hold-state.md) |
