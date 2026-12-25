@@ -742,5 +742,4 @@ visitors can write for themselves, and only as themselves. That is lesson 12.
 
 ---
 
-Next: Lesson 12, "Accounts and ownership". It is
-[planned](00a-outline.md) but not written yet.
+Next: [Lesson 12, "Accounts and ownership"](12-accounts-and-ownership.md).

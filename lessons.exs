@@ -22,5 +22,7 @@
   # Lesson 10
   {"docs/10-postgresql-behind.md", "4214aa6b259c01274407d6cada70166ae4c6230b"},
   # Lesson 11
-  {"docs/11-reliable-events-with-oban.md", "3dea46f6fa19b312cc368432a22dde03e896fd6c"}
+  {"docs/11-reliable-events-with-oban.md", "3dea46f6fa19b312cc368432a22dde03e896fd6c"},
+  # Lesson 12
+  {"docs/12-accounts-and-ownership.md", "fa1ab8aa7a1278601e83e1da10fbc4d01131fa99"}
 ]

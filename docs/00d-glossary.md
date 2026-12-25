@@ -5,6 +5,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Term | Meaning | Lesson |
 | --- | --- | --- |
 | `:pg` | Erlang's process groups: named groups that processes join, shared between nodes | [6](06-events.md) |
+| Account | The private record of how someone signs in | [12](12-accounts-and-ownership.md) |
 | Agent | A small ready-made process that only holds a value | [7](07-presence.md) |
 | Alias | A line that lets you use a module's last name alone: `Slug` for `ElxrBB.Board.Slug` | [1](01-a-project-a-module-a-test.md) |
 | Anonymous function | A function without a name, written `fn n -> n + 1 end` or `&(&1 + 1)`, and called with a dot: `add.(1)` | [1](01-a-project-a-module-a-test.md) |
@@ -26,6 +27,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Comprehension | `for`, which builds a new collection from an existing one | [2](02-the-board-as-plain-data.md) |
 | Connection | The struct that holds a web request and its response, usually called `conn` | [9](09-phoenix-in-front.md) |
 | Constraint | A rule that the database enforces, whatever the application does | [10](10-postgresql-behind.md) |
+| Controller | Functions that answer ordinary web requests | [12](12-accounts-and-ownership.md) |
 | Cookie | The secret that nodes must share before they can connect | [6](06-events.md) |
 | Dependency | A library that a project uses, usually from Hex | [9](09-phoenix-in-front.md) |
 | Doctest | An `iex>` example in documentation that also runs as a test | [1](01-a-project-a-module-a-test.md) |
@@ -35,8 +37,10 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Event | A record of something that has happened, such as `:reply_posted` | [6](06-events.md) |
 | Exit signal | What a process receives when a linked process crashes, or when it is told to stop | [8](08-counters.md) |
 | Exit | How a process stops because of a problem | [3](03-processes-hold-state.md) |
+| Flash | A message that is shown once, on the next page | [12](12-accounts-and-ownership.md) |
 | GenServer | OTP's ready-made process for holding state and answering requests | [3](03-processes-hold-state.md) |
 | Guard | A condition after `when` that a clause must also meet | [1](01-a-project-a-module-a-test.md) |
+| Hash | The result of a function that is easy to run forwards and practically impossible to run backwards | [12](12-accounts-and-ownership.md) |
 | Head and tail | The first element of a list, and the list of all the others: `[head \| tail]` | [5](05-threads-edits-and-soft-deletion.md) |
 | Heartbeat | A small message sent at regular times, to show that the sender is still there | [7](07-presence.md) |
 | HEEx | HTML with Elixir in it, written with `~H` | [9](09-phoenix-in-front.md) |
@@ -81,8 +85,10 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Repo | The module that all database queries go through | [10](10-postgresql-behind.md) |
 | Rescue | To catch an exception and carry on | [8](08-counters.md) |
 | Router | The part of Phoenix that picks a page by its address | [9](09-phoenix-in-front.md) |
+| Salt | Random data in a password's hash, so that equal passwords look different | [12](12-accounts-and-ownership.md) |
 | Sandbox | A transaction around each test, which is undone at the end | [10](10-postgresql-behind.md) |
 | Schema | A struct that knows which table it belongs to | [10](10-postgresql-behind.md) |
+| Session | One browser in which someone is signed in | [12](12-accounts-and-ownership.md) |
 | Sigil | Shorthand that starts with `~`, such as `~r/…/` for a regular expression | [1](01-a-project-a-module-a-test.md) |
 | Soft deletion | Marking a record as deleted instead of removing it | [5](05-threads-edits-and-soft-deletion.md) |
 | State | What a process carries from one message to the next | [3](03-processes-hold-state.md) |
@@ -92,6 +98,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Tagged tuple | A tuple whose first element says what it is: `{:ok, user}` | [2](02-the-board-as-plain-data.md) |
 | Tail call | A call that is the last thing a function does, so it takes no extra memory | [3](03-processes-hold-state.md) |
 | Task | A process that does one job and sends back the result | [3](03-processes-hold-state.md) |
+| Token | A long random value that proves something about whoever has it | [12](12-accounts-and-ownership.md) |
 | Transaction | A group of changes that all happen, or none do | [10](10-postgresql-behind.md) |
 | Tuple | A few values in fixed positions: `{:ok, 1}` | [2](02-the-board-as-plain-data.md) |
 | Webhook | An address that a program sends a request to when something happens | [11](11-reliable-events-with-oban.md) |
