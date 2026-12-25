@@ -1,43 +1,52 @@
-# elxrBB-tutorial
+# The elxrBB tutorial
 
-A (an ambitious) collaborative effort with ChatGPT (GPT-4) to create a tutorial for, and open source, a forum web application
+Build a bulletin board in Elixir, from the first module to a deployment on two
+connected nodes.
 
-## What?
+This is for people who can already program, in any language, and who want to
+understand Elixir from the bottom up. You will write a process by hand
+before you use a GenServer, and use OTP before you use Phoenix. When the
+framework arrives, you will know what it is doing for you.
 
-This repo is the result of a recent conversation with [ChatGPT](https://help.openai.com/en/collections/3742473-chatgpt) ([GPT4](https://openai.com/research/gpt-4)). The clever little chatbot suggested in true ChatGPT Dunning-Kruger style, and I figured 🤷‍♂️, okay, maybe we can build a real tutorial from this conversation
+**[Start with lesson 1](docs/01-a-project-a-module-a-test.md)**, or read the
+[introduction](docs/00b-introduction.md) first.
 
-Essentially, I asked ChatGPT about how to build a forum web app using Elixir and Phoenix
+## Where it stands
 
-## Why?
+All 16 planned lessons are written. The [outline](docs/00a-outline.md) lists them, and
+some ideas for more.
 
-The conversation around ChatGPT right now is wild. There's a lot of [doomers](https://www.reuters.com/technology/musk-experts-urge-pause-training-ai-systems-that-can-outperform-gpt-4-2023-03-29/) out there, [some moreso](https://time.com/6266923/ai-eliezer-yudkowsky-open-letter-not-enough/) than [others](https://astralcodexten.substack.com/p/why-i-am-not-as-much-of-a-doomer).
+The finished code for each lesson is in
+[ephbaum/elxrBB](https://github.com/ephbaum/elxrBB), one commit per lesson.
 
-A [recent toot](https://hachyderm.io/@aburka/110098164435536382) on hachyderm.io seems to suggest another point of view:
+## How the lessons stay correct
 
-> Updating a classic:
-> Some people, when presented with a problem, think "I'll use ChatGPT to solve this problem!"
-> Now they have two problems. 
+Every line of code that you need is in the text. On each change, CI follows the
+lessons as a reader would: it runs the commands, writes the files, applies the
+edits and checks the `iex` sessions. The result has to pass its tests and match
+the application exactly.
 
-- [@durka](https://github.com/durka)
+To do the same on your machine, you need Elixir, `patch`, a network connection and
+the PostgreSQL from [lesson 10](docs/10-postgresql-behind.md):
 
-This intance I'm working with keeps forgetting things, and I've spotted plenty of issues with its code as we've gone along so far, but this feels like a good opportunity to try to learn how to work with a LLM to accomplish larger projects
+```console
+$ elixir bin/replay.exs --app ../elxrBB
+```
 
-I harbor no illusions that this will be successful. I'm sure some, if not most, of its code is crap, maybe even already outdated
+The comment at the top of [bin/replay.exs](bin/replay.exs) explains how to mark
+the code blocks in a lesson.
 
-There is something amazing about working with an always-there (except when you hit the 25 message cap) knowledge partner that is omniscient (presenting). 
+## Where this came from
 
-ChatGPT is a hell of a "yes-man" and has a pretty wide array of knowledge to draw from-
+The project began in 2023 as an experiment in writing a tutorial with ChatGPT.
+The lessons read well, but the code did not work. A restart in 2025 cleaned up
+the prose without building the application. Both are in the
+[archive](docs/archive/README.md), along with the
+[original README](docs/archive/original-readme.md), which predicted most of it.
 
-## How?
+This version is also written with AI. The difference is that the code runs before
+the lesson is published, and a machine checks that the two agree.
 
-I am just working with ChatGPT to build both this tutorial and the application
+## License
 
-I intend to opensource the final product (should one be built, I definitely harbor no illusions about my ability to focus on this, nor my skill level with Elixir, that it will actually get done)
-
-I do hope some folks might [contribute]() in the future, maybe even some folks with actual Elixir experience will be willing to vet the project
-
-Or maybe it will be another repo gathering dust :shrug:
-
-## Important Note
-
-I make no warranty. This is a work in progress and I have no idea what I'm doing (probably). ChatGPT and I seem to be having a pretty productive conversation, but this may all be made up bullshit. Do not rely on it until this document suggests otherwise. 
+[GPL-3.0](LICENSE)

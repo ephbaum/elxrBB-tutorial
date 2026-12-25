@@ -1,107 +1,38 @@
-# elxrBB Tutorial Series Outline
+# Outline
 
-## Introduction
-- Overview of elxrBB
-- Introducing Elixir and Phoenix
-- System Requirements and Setup
+Every lesson was written after its code worked. They build on each other, so read them
+in order.
 
-## Lesson 1: Setting Up the Elixir and Phoenix Environment
-- Installing Elixir
-- Installing Phoenix
-- Creating a new Phoenix project
+## Elixir and OTP
 
-## Lesson 2: User Authentication with Pow
-- Adding Pow to your project
-- Configuring Pow for email-based authentication
-- Customizing user registration with a random username
-- Testing user authentication
+| # | Lesson | What you learn | Status |
+| --- | --- | --- | --- |
+| 1 | [A project, a module, a test](01-a-project-a-module-a-test.md) | Pipes, clauses, guards and doctests | Written |
+| 2 | [The board as plain data](02-the-board-as-plain-data.md) | Structs, `with`, matching and immutability | Written |
+| 3 | [Processes hold state](03-processes-hold-state.md) | `spawn` and `receive`, then a GenServer | Written |
+| 4 | [Supervision and ETS](04-supervision-and-ets.md) | What a crash loses, and what survives it | Written |
+| 5 | [Threads, edits and soft deletion](05-threads-edits-and-soft-deletion.md) | Recursion, and rules that protect other people's posts | Written |
+| 6 | [Events](06-events.md) | Naming what happened and publishing it to other nodes with `:pg` | Written |
+| 7 | [Presence](07-presence.md) | Who is online, with no table and no clean-up job | Written |
+| 8 | [Counters](08-counters.md) | Counting page views without a database write for each | Written |
 
-## Lesson 3: Implementing Basic Forum Functionality
-- Creating a new context for forums
-- Defining the Topic and Reply schemas
-- CRUD operations for topics and replies
-- Updating the router, controller, and views
-- Creating templates for topics and replies
+## The usual stack
 
-## Lesson 4: Implementing Threaded Replies and Upvoting/Downvoting
-- Adding threaded replies to topics
-- Creating upvote and downvote functionality
-- Updating the UI to display threaded replies and votes
+| # | Lesson | What you learn | Status |
+| --- | --- | --- | --- |
+| 9 | [Phoenix in front](09-phoenix-in-front.md) | LiveView as one more process that receives events | Written |
+| 10 | [PostgreSQL behind](10-postgresql-behind.md) | Ecto, migrations, transactions, and when you do not need a process | Written |
+| 11 | [Reliable events with Oban](11-reliable-events-with-oban.md) | Saving a change and its follow-up work together; safe retries | Written |
+| 12 | [Accounts and ownership](12-accounts-and-ownership.md) | Sign-in links, sessions, passwords, and who may change what | Written |
 
-## Lesson 5: Implementing Sub-Topics and Displaying Sub-Topic Counts
-- Adding sub-topic functionality to threaded replies
-- Updating the UI to display sub-topic counts
-- Providing a view for sub-topics
+## A board you could run
 
-## Lesson 6: Adding Private Messaging and User Profiles
-- Implementing private messaging between users
-- Creating user profiles with biographies and preferred names
-- Implementing an avatar system with file uploads
-- Configuring file storage with Digital Ocean Block Storage
+| # | Lesson | What you learn | Status |
+| --- | --- | --- | --- |
+| 13 | [Notifications](13-notifications.md) | Adding a feature by listening to events that already exist | Written |
+| 14 | [Roles and moderation](14-roles-and-moderation.md) | Permissions, and an audit trail built from events | Written |
+| 15 | [Pagination and search](15-pagination-and-search.md) | Queries that stay fast on a large forum | Written |
+| 16 | [A clustered deployment](16-a-clustered-deployment.md) | Releases, migrations and TLS on two nodes | Written |
 
-## Lesson 7: Implementing User Roles and a VIP Section
-- Defining user roles and permissions
-- Creating a VIP section for pro users
-- Implementing subscription-based access
-- Configuring payment processing
-
-## Lesson 8: Adding Media Upload Capabilities and Post Formatting Options
-- Implementing image uploads for posts
-- Adding post formatting options: Markdown, BBCode, and WYSIWYG editor
-- Updating the UI to display formatted posts
-
-## Lesson 9: Implementing User Audit Trails and Admin Features
-- Creating a user audit trail
-- Handling post edits and deletions by moderators
-- Implementing soft deletes and flagging
-- Creating an admin dashboard
-
-## Lesson 10: Adding a Notification System
-- Implementing email notifications
-- Integrating browser notifications
-- Configuring SMS/Voice notifications with Twilio for Pro Users
-
-## Lesson 11: Integrating Real-Time Updates with Phoenix Channels
-- Overview of Phoenix Channels
-- Setting up channels for topics and replies
-- Implementing real-time updates in the UI
-
-## Lesson 12: Populating the Animal Names Database and Integrating with JavaScript
-- Creating the database table for animal names
-- Importing animal names from an external source
-- Integrating with JavaScript to provide random animal names
-
-## Lesson 13: Implementing Accessible Design (a11y)
-- Overview of accessibility in web applications
-- Best practices for accessible design in elxrBB
-- Implementing and testing accessibility features
-
-## Lesson 14: Writing Tests for Your Application
-- Introduction to testing in Elixir and Phoenix
-- Writing tests for elxrBB's main features
-- Running tests and interpreting test results
-
-## Lesson 15: Deploying Your elxrBB Application
-- Preparing your application for deployment
-- Deploying elxrBB to a server or cloud platform
-- Configuring the production environment and ensuring security
-
-## Lesson 16: Customizing and Extending elxrBB
-- Overview of customization options for elxrBB
-- Implementing custom features and extensions
-- Contributing to the elxrBB open-source project
-
-## Conclusion
-- Reviewing what you've learned
-- Exploring additional resources and further learning
-- Final thoughts on building a complete web application with Elixir and Phoenix
-
-## Appendix A: Implementing an Event-Driven Architecture (Optional)
-- Overview of event-driven architecture
-- Refactoring the application to use events
-- Implementing event handlers and subscribers
-
-## Appendix B: Object-Oriented vs. Functional Programming (Optional)
-- Overview of object-oriented and functional programming paradigms
-- Comparing the two approaches
-- Understanding the advantages and disadvantages of each paradigm
+Possible extensions after that: voting, Markdown, avatars, private messages and
+an admin dashboard.

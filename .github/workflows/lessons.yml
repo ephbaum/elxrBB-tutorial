@@ -1,0 +1,38 @@
+name: Lessons
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    services:
+      # From lesson 10 on, the application needs a database.
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 2s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: ephbaum/elxrBB
+          path: app
+          fetch-depth: 0
+      - uses: erlef/setup-beam@v1
+        with:
+          # The same versions that lesson 1 writes to .tool-versions.
+          otp-version: 29.2.1
+          elixir-version: 1.20.5-otp-29
+          version-type: strict
+      - run: elixir bin/replay.exs --app app
