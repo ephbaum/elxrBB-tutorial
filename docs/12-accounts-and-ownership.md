@@ -56,7 +56,7 @@ the library's business and not yours.
 Edit `config/config.exs`:
 
 ```diff file=config/config.exs
-@@ -6,10 +6,16 @@
+@@ -6,10 +6,19 @@
  # whose server disappeared while it ran is started again.
  config :elxrbb, Oban,
    repo: ElxrBB.Repo,
@@ -71,10 +71,13 @@ Edit `config/config.exs`:
 +config :elxrbb, ElxrBB.Accounts.SignInEmail, from: {"elxrBB", "forum@localhost"}
 +config :swoosh, :api_client, Swoosh.ApiClient.Req
 +
++# How slow it is to hash a password. This is what OWASP recommends for SHA-512.
++config :pbkdf2_elixir, rounds: 220_000
++
  config :elxrbb, ElxrBBWeb.Endpoint,
    adapter: Bandit.PhoenixAdapter,
    url: [host: "localhost"],
-@@ -20,4 +26,7 @@
+@@ -20,4 +29,7 @@
  # Elixir can read and write JSON by itself.
  config :phoenix, :json_library, JSON
  
@@ -86,7 +89,8 @@ Edit `config/config.exs`:
 
 The local adapter sends no email anywhere. It keeps each one in memory, and gives you
 a page to read them. A real mail service comes in lesson 16. `cron` starts a job at
-fixed times, and you will write that job below.
+fixed times, and you will write that job below. `rounds` makes the library slower than
+it is by default, for a reason that you will see soon.
 
 Create `lib/elxrbb/mailer.ex`:
 
@@ -221,7 +225,10 @@ An attacker who steals the hashes can still guess, by hashing millions of likely
 passwords. Two things work against that. Each hash includes some random data, the
 **salt**, so that the same password looks different for every member. And the function
 is slow on purpose. Half a second does not bother someone who signs in, but it
-ruins the day of someone who wants to try a billion.
+ruins the day of someone who wants to try a billion. How slow it should be changes as
+computers get faster, so look it up. The 220,000 rounds in the configuration are the
+advice of OWASP, a group that collects good practice for safe websites, at the end of
+2026.
 
 That is also why the only rule here is a minimum length. Rules such as "one digit and
 one symbol" mostly produce `Password1!`.
@@ -421,7 +428,7 @@ defmodule ElxrBB.Accounts do
   @doc """
   Sets a password, and signs the member out everywhere except in `session`.
 
-  Returns the sessions that ended. The member has to have signed in recently, so that
+  Links that were sent before stop working. Returns the sessions that ended. The member has to have signed in recently, so that
   nobody can do this at a computer that was left alone.
   """
   @spec set_password(Session.t(), map()) ::
@@ -432,6 +439,7 @@ defmodule ElxrBB.Accounts do
         with {:ok, account} <- session.account |> Account.password(attrs) |> Repo.update() do
           others = from s in Session, where: s.account_id == ^account.id and s.id != ^session.id
           {_count, ended} = Repo.delete_all(from s in others, select: s)
+          Repo.delete_all(from l in Link, where: l.email == ^account.email)
           {:ok, ended}
         end
       end)
@@ -502,8 +510,9 @@ Some of this looks strange until you think about who might misuse it:
 - **`sign_in_with_password` does the slow work even if there is no account.** Otherwise
   a quick "no" would mean that the address is unknown.
 - **`set_password` needs a recent sign-in.** Someone who finds an open laptop should
-  not be able to take over the account. It also ends all other sessions, in case the
-  member is setting a password because somebody else got in.
+  not be able to take over the account. It also ends all other sessions and cancels the
+  links that are still open, in case the member is setting a password because somebody
+  else got in.
 
 `register` saves an account and a board user. Both have to exist or neither, and the
 board announces new users after its transaction. So the board has to save the account
@@ -611,6 +620,132 @@ end
 
 With two servers, Oban makes sure that only one of them starts it.
 
+## Not too often
+
+A program can try thousands of passwords while a person tries three. The slow hash
+helps, but it is better to count, and to stop answering. That is a **rate limit**. Create
+`lib/elxrbb/rate_limit.ex`:
+
+```elixir file=lib/elxrbb/rate_limit.ex
+defmodule ElxrBB.RateLimit do
+  @moduledoc """
+  Counts how often something happens, and says when it is too often.
+
+  Time is cut into windows. Each key has one counter in an ETS table for each window.
+  Every node counts for itself, and a restart forgets everything. That is good enough
+  to slow someone down, which is all that this is for.
+  """
+
+  use GenServer
+
+  @cleanup :timer.minutes(1)
+
+  @spec start_link(keyword()) :: GenServer.on_start()
+  def start_link(_opts), do: GenServer.start_link(__MODULE__, nil, name: __MODULE__)
+
+  @doc "Counts one more use of `key`. At most `limit` are allowed in each window of `seconds`."
+  @spec hit(term(), pos_integer(), pos_integer()) :: :ok | :error
+  def hit(key, limit, seconds, now \\ System.system_time(:second)) do
+    window = div(now, seconds)
+    row = {key, seconds, window}
+    count = :ets.update_counter(__MODULE__, row, 1, {row, 0, (window + 1) * seconds})
+    if count <= limit, do: :ok, else: :error
+  rescue
+    # The table is missing while this process restarts. Do not lock everyone out.
+    ArgumentError -> :ok
+  end
+
+  @doc "Forgets the windows that have ended."
+  @spec cleanup(integer()) :: non_neg_integer()
+  def cleanup(now \\ System.system_time(:second)) do
+    :ets.select_delete(__MODULE__, [{{:_, :_, :"$1"}, [{:"=<", :"$1", now}], [true]}])
+  end
+
+  @impl true
+  def init(nil) do
+    :ets.new(__MODULE__, [:named_table, :public, write_concurrency: true])
+    schedule()
+    {:ok, nil}
+  end
+
+  @impl true
+  def handle_info(:cleanup, state) do
+    cleanup()
+    schedule()
+    {:noreply, state}
+  end
+
+  defp schedule, do: Process.send_after(self(), :cleanup, @cleanup)
+end
+```
+
+This is the ETS counter from lesson 8, with the time as part of the key. Two servers
+would each count for themselves, so together they allow twice as much. That still stops
+a program that guesses.
+
+Edit `lib/elxrbb/application.ex`:
+
+```diff file=lib/elxrbb/application.ex
+@@ -12,6 +12,7 @@
+       {ElxrBB.Board.Supervisor, :board},
+       {Oban, Application.fetch_env!(:elxrbb, Oban)},
+       {Phoenix.PubSub, name: ElxrBB.PubSub},
++      ElxrBB.RateLimit,
+       ElxrBBWeb.Endpoint
+     ]
+ 
+```
+
+And create `lib/elxrbb_web/limits.ex`, with all limits in one place:
+
+```elixir file=lib/elxrbb_web/limits.ex
+defmodule ElxrBBWeb.Limits do
+  @moduledoc """
+  How often visitors may do the things that can be abused.
+
+  The limits for an address on the internet are higher, because a whole school or
+  office can share one.
+  """
+
+  alias ElxrBB.Accounts.Account
+  alias ElxrBB.Board.User
+  alias ElxrBB.RateLimit
+
+  @quarter 15 * 60
+
+  @doc "Before a sign-in link is sent."
+  @spec link(term(), term()) :: :ok | :error
+  def link(ip, email), do: both({:link, ip}, 30, {:link, name(email)}, 3)
+
+  @doc "Before a password is checked."
+  @spec password(term(), term()) :: :ok | :error
+  def password(ip, email), do: both({:password, ip}, 30, {:password, name(email)}, 5)
+
+  @doc "Before a member writes something."
+  @spec write(User.t()) :: :ok | :error
+  def write(user), do: RateLimit.hit({:write, user.id}, 10, 60)
+
+  defp both(key1, limit1, key2, limit2) do
+    with :ok <- RateLimit.hit(key1, limit1, @quarter), do: RateLimit.hit(key2, limit2, @quarter)
+  end
+
+  # Different spellings of an address count as one. The hash is short, however long the
+  # text was, so nobody can fill the memory with it.
+  defp name(email) when is_binary(email),
+    do: :crypto.hash(:sha256, Account.normalize(email))
+
+  defp name(_email), do: nil
+end
+```
+
+Attempts are counted twice, because there are two ways to guess: many passwords for one
+account, or one common password for many accounts. The first is stopped by the email
+address, and the second by the address on the internet.
+
+A limit can also be turned against people. If five wrong passwords closed an account,
+anyone could lock you out. Here they only close the way in through a password, and the
+link still works.
+
 ## From cookie to person
 
 Create `lib/elxrbb_web/auth.ex`:
@@ -714,7 +849,7 @@ defmodule ElxrBBWeb.SessionController do
   use ElxrBBWeb, :controller
 
   alias ElxrBB.Accounts
-  alias ElxrBBWeb.Auth
+  alias ElxrBBWeb.{Auth, Limits}
 
   def create(conn, %{"token" => token}) when is_binary(token) do
     case Accounts.sign_in_with_link(token) do
@@ -725,8 +860,11 @@ defmodule ElxrBBWeb.SessionController do
 
   def create(conn, %{"email" => email, "password" => password})
       when is_binary(email) and is_binary(password) do
-    case Accounts.sign_in_with_password(email, password) do
-      {:ok, token} -> welcome(conn, token)
+    with {:limit, :ok} <- {:limit, Limits.password(conn.remote_ip, email)},
+         {:ok, token} <- Accounts.sign_in_with_password(email, password) do
+      welcome(conn, token)
+    else
+      {:limit, :error} -> refuse(conn, "Too many attempts. Wait 15 minutes, or use a link.")
       :error -> refuse(conn, "The email address or the password is wrong.")
     end
   end
@@ -830,23 +968,27 @@ into each of its own forms, and refuses a request without it.
 Edit `lib/elxrbb_web/endpoint.ex`:
 
 ```diff file=lib/elxrbb_web/endpoint.ex
-@@ -6,12 +6,13 @@
+@@ -6,12 +6,16 @@
      store: :cookie,
      key: "_elxrbb_key",
      signing_salt: "board session",
 -    same_site: "Lax"
 +    same_site: "Lax",
++    # On a real server, the browser sends the cookie only over HTTPS.
++    secure: Mix.env() == :prod,
 +    max_age: 14 * 24 * 60 * 60
    ]
  
-   socket "/live", Phoenix.LiveView.Socket, websocket: [connect_info: [session: @session_options]]
+-  socket "/live", Phoenix.LiveView.Socket, websocket: [connect_info: [session: @session_options]]
++  socket "/live", Phoenix.LiveView.Socket,
++    websocket: [connect_info: [:peer_data, session: @session_options]]
  
 -  # Our own files, and the two scripts that come with Phoenix.
 +  # Our own files, and the scripts that come with Phoenix.
    plug Plug.Static, at: "/", from: :elxrbb, only: ~w(app.css app.js)
    plug Plug.Static, at: "/vendor", from: {:phoenix, "priv/static"}, only: ~w(phoenix.min.js)
  
-@@ -20,11 +21,18 @@
+@@ -20,11 +24,18 @@
      from: {:phoenix_live_view, "priv/static"},
      only: ~w(phoenix_live_view.min.js)
  
@@ -868,6 +1010,10 @@ Edit `lib/elxrbb_web/endpoint.ex`:
  end
 ```
 
+- `secure` tells the browser to send the cookie only over HTTPS, so that nobody on the
+  same network can read it. Your own computer has no HTTPS, so it is only for the real
+  server.
+- `:peer_data` tells a page where its visitor comes from, for the limits.
 - `max_age` keeps the cookie when the browser closes. It is as long as a session lasts.
 - `Plug.Parsers` reads the contents of a form that is sent in the ordinary way.
 - `log_level` keeps sign-in links out of the log, where they would be readable for
@@ -1071,17 +1217,26 @@ defmodule ElxrBBWeb.SignInLive do
   use ElxrBBWeb, :live_view
 
   alias ElxrBB.Accounts
+  alias ElxrBBWeb.Limits
 
   @impl true
   def mount(_params, _session, socket) do
-    {:ok, assign(socket, page_title: "Sign in", sent_to: nil, form: to_form(%{}, as: "link"))}
+    %{address: ip} = get_connect_info(socket, :peer_data)
+    form = to_form(%{}, as: "link")
+    {:ok, assign(socket, page_title: "Sign in", sent_to: nil, form: form, ip: ip)}
   end
 
   @impl true
   def handle_event("send_link", %{"link" => params}, socket) do
-    case Accounts.request_link(params) do
-      {:ok, email} -> {:noreply, assign(socket, sent_to: email)}
-      {:error, changeset} -> {:noreply, assign(socket, form: to_form(changeset, as: "link"))}
+    with :ok <- Limits.link(socket.assigns.ip, params["email"]),
+         {:ok, email} <- Accounts.request_link(params) do
+      {:noreply, assign(socket, sent_to: email)}
+    else
+      :error ->
+        {:noreply, put_flash(socket, :error, "Too many links. Try again in 15 minutes.")}
+
+      {:error, changeset} ->
+        {:noreply, assign(socket, form: to_form(changeset, as: "link"))}
     end
   end
 
@@ -1297,7 +1452,16 @@ Edit `lib/elxrbb_web/live/forums_live.ex`:
 Edit `lib/elxrbb_web/live/forum_live.ex`:
 
 ```diff file=lib/elxrbb_web/live/forum_live.ex
-@@ -12,14 +12,42 @@
+@@ -4,7 +4,7 @@
+   use ElxrBBWeb, :live_view
+ 
+   alias ElxrBB.{Board, Events}
+-  alias ElxrBBWeb.{NotFoundError, Param}
++  alias ElxrBBWeb.{Limits, NotFoundError, Param}
+ 
+   @impl true
+   def mount(%{"id" => param}, _session, socket) do
+@@ -12,14 +12,47 @@
      if connected?(socket), do: Events.subscribe(:board, {:forum, id})
  
      case Board.fetch_forum(id) do
@@ -1328,9 +1492,14 @@ Edit `lib/elxrbb_web/live/forum_live.ex`:
 +  def handle_event("create", %{"topic" => params}, socket) do
 +    %{forum: forum, current_account: account} = socket.assigns
 +
-+    case Board.create_topic(forum.id, account.user_id, params) do
-+      {:ok, topic} ->
-+        {:noreply, push_navigate(socket, to: ~p"/topics/#{topic}")}
++    socket = assign(socket, form: to_form(params, as: "topic"))
++
++    with :ok <- Limits.write(account.user),
++         {:ok, topic} <- Board.create_topic(forum.id, account.user_id, params) do
++      {:noreply, push_navigate(socket, to: ~p"/topics/#{topic}")}
++    else
++      :error ->
++        {:noreply, put_flash(socket, :error, "Not so fast. Wait a minute.")}
 +
 +      {:error, %Ecto.Changeset{errors: errors}} ->
 +        {:noreply, assign(socket, form: to_form(params, as: "topic", errors: errors))}
@@ -1342,7 +1511,7 @@ Edit `lib/elxrbb_web/live/forum_live.ex`:
    defp load(socket) do
      assign(socket, topics: Board.list_topics(socket.assigns.forum.id))
    end
-@@ -27,7 +55,7 @@
+@@ -27,7 +60,7 @@
    @impl true
    def render(assigns) do
      ~H"""
@@ -1351,7 +1520,7 @@ Edit `lib/elxrbb_web/live/forum_live.ex`:
        <h1>{@forum.name}</h1>
        <p :if={@forum.description}>{@forum.description}</p>
        <p :if={@topics == []}>There are no topics yet.</p>
-@@ -42,6 +70,22 @@
+@@ -42,6 +75,22 @@
            </p>
          </li>
        </ul>
@@ -1379,10 +1548,12 @@ Edit `lib/elxrbb_web/live/forum_live.ex`:
 And `lib/elxrbb_web/live/topic_live.ex`:
 
 ```diff file=lib/elxrbb_web/live/topic_live.ex
-@@ -6,6 +6,7 @@
+@@ -5,7 +5,8 @@
+ 
    alias ElxrBB.{Board, Events}
    alias ElxrBB.Board.{Thread, Views}
-   alias ElxrBBWeb.{NotFoundError, Online, Param}
+-  alias ElxrBBWeb.{NotFoundError, Online, Param}
++  alias ElxrBBWeb.{Limits, NotFoundError, Online, Param}
 +  alias Phoenix.LiveView.JS
  
    @impl true
@@ -1396,7 +1567,7 @@ And `lib/elxrbb_web/live/topic_live.ex`:
            |> load()
  
          {:ok, socket}
-@@ -34,19 +37,106 @@
+@@ -34,19 +37,109 @@
      {:noreply, socket |> assign(news: describe(event)) |> load()}
    end
  
@@ -1416,9 +1587,12 @@ And `lib/elxrbb_web/live/topic_live.ex`:
 +  end
 +
 +  def handle_event("save", %{"post" => params}, socket) do
-+    case save(socket.assigns, params["body"]) do
-+      {:ok, _post} ->
-+        {:noreply, write(socket, :topic)}
++    with :ok <- Limits.write(socket.assigns.current_account.user),
++         {:ok, _post} <- save(socket.assigns, params["body"]) do
++      {:noreply, write(socket, :topic)}
++    else
++      :error ->
++        {:noreply, socket |> fill(params) |> put_flash(:error, "Not so fast. Wait a minute.")}
 +
 +      {:error, %Ecto.Changeset{errors: errors}} ->
 +        errors = Keyword.put_new(errors, :body, errors[:parent_id])
@@ -1580,10 +1754,19 @@ Tests need a quick way to become a member. Edit `test/support/conn_case.ex`:
  
        @endpoint ElxrBBWeb.Endpoint
      end
-@@ -18,4 +21,14 @@
+@@ -16,6 +19,22 @@
+ 
+   setup tags do
      ElxrBB.DataCase.start_sandbox(tags)
-     %{conn: Phoenix.ConnTest.build_conn()}
-   end
+-    %{conn: Phoenix.ConnTest.build_conn()}
++    %{conn: from_somewhere(Phoenix.ConnTest.build_conn())}
++  end
++
++  # Every test has a visitor with another address, so none uses up another's limits.
++  defp from_somewhere(conn) do
++    ip = {10, :rand.uniform(255), :rand.uniform(255), :rand.uniform(255)}
++    Plug.Test.put_peer_data(%{conn | remote_ip: ip}, %{address: ip, port: 0, ssl_cert: nil})
++  end
 +
 +  @doc "Makes a member with an account, and a browser in which they are signed in."
 +  def sign_in(conn, username) do
@@ -1593,7 +1776,7 @@ Tests need a quick way to become a member. Edit `test/support/conn_case.ex`:
 +    {:ok, token} = Accounts.sign_in_with_link(link)
 +
 +    {Phoenix.ConnTest.init_test_session(conn, token: token), user}
-+  end
+   end
  end
 ```
 
@@ -1744,6 +1927,16 @@ defmodule ElxrBB.AccountsTest do
       assert Accounts.fetch_session(there) == :error
     end
 
+    test "a new password cancels the links that were sent before" do
+      {:ok, session} = Accounts.fetch_session(join("ada"))
+      join("bob")
+      [ada, bob] = for name <- ~w(ada bob), do: Accounts.create_link("#{name}@example.com")
+
+      {:ok, _ended} = Accounts.set_password(session, %{"password" => @password})
+      assert Accounts.sign_in_with_link(ada) == :error
+      assert {:ok, _token} = Accounts.sign_in_with_link(bob)
+    end
+
     test "it can only be set shortly after signing in" do
       token = join("ada")
       age(Session, 20 * 60)
@@ -1765,6 +1958,45 @@ defmodule ElxrBB.AccountsTest do
   # Moves everything in a table back in time.
   defp age(schema, seconds) do
     Repo.update_all(schema, set: [inserted_at: DateTime.add(DateTime.utc_now(), -seconds)])
+  end
+end
+```
+
+Create `test/elxrbb/rate_limit_test.exs`:
+
+```elixir file=test/elxrbb/rate_limit_test.exs
+defmodule ElxrBB.RateLimitTest do
+  use ExUnit.Case, async: true
+
+  alias ElxrBB.RateLimit
+
+  # A time long ago, so that no other test counts in the same windows.
+  @noon 43_200
+
+  test "allows so many in each window, for each key" do
+    [a, b] = [make_ref(), make_ref()]
+
+    assert for(_ <- 1..4, do: RateLimit.hit(a, 3, 60, @noon + 59)) == [:ok, :ok, :ok, :error]
+    assert RateLimit.hit(b, 3, 60, @noon + 59) == :ok
+    assert RateLimit.hit(a, 3, 60, @noon + 60) == :ok
+  end
+
+  test "counts right when many ask at once" do
+    key = make_ref()
+
+    results =
+      1..200
+      |> Task.async_stream(fn _ -> RateLimit.hit(key, 50, 3600) end, max_concurrency: 50)
+      |> Enum.map(fn {:ok, result} -> result end)
+
+    # A new hour may begin in the middle, but that is the only way to get more.
+    assert Enum.count(results, &(&1 == :ok)) in [50, 100]
+  end
+
+  test "forgets old windows" do
+    RateLimit.hit(make_ref(), 1, 60, 60)
+    assert RateLimit.cleanup(120) > 0
+    assert RateLimit.cleanup(120) == 0
   end
 end
 ```
@@ -1821,16 +2053,52 @@ defmodule ElxrBBWeb.SignInTest do
   end
 
   test "a member can set a password and sign in with it", %{conn: conn} do
-    {member, _user} = sign_in(conn, "ada")
+    name = "ada#{System.unique_integer([:positive])}"
+    {member, _user} = sign_in(conn, name)
     {:ok, page, _html} = live(member, "/settings")
     password = "correct horse battery"
     html = page |> form("#password-form", account: %{password: password}) |> render_submit()
     assert html =~ "Your password is set."
 
-    attrs = %{"email" => "ada@example.com", "password" => password}
+    attrs = %{"email" => "#{name}@example.com", "password" => password}
     assert conn |> post("/session", attrs) |> redirected_to() == "/"
     assert conn |> post("/session", %{attrs | "password" => "x"}) |> redirected_to() == "/sign-in"
     assert conn |> post("/session", %{"email" => ["odd"]}) |> redirected_to() == "/sign-in"
+  end
+
+  test "after five passwords the answer is no, even to the right one", %{conn: conn} do
+    name = "eve#{System.unique_integer([:positive])}"
+    {member, _user} = sign_in(conn, name)
+    password = "correct horse battery"
+    {:ok, page, _html} = live(member, "/settings")
+    page |> form("#password-form", account: %{password: password}) |> render_submit()
+
+    try_password = fn email, password ->
+      conn = post(conn, "/session", %{"email" => email, "password" => password})
+
+      Phoenix.Flash.get(conn.assigns.flash, :info) ||
+        Phoenix.Flash.get(conn.assigns.flash, :error)
+    end
+
+    for _ <- 1..5, do: assert(try_password.("#{name}@example.com", "guess") =~ "is wrong")
+    assert try_password.(" #{String.upcase(name)}@example.com", password) =~ "Too many attempts"
+    assert try_password.(name <> <<255>>, password) =~ "is wrong"
+
+    # A link still works, so nobody can lock a member out by guessing.
+    link = Accounts.create_link("#{name}@example.com")
+    assert conn |> post("/session", %{"token" => link}) |> redirected_to() == "/"
+  end
+
+  test "a stranger's mailbox gets three links, and then no more", %{conn: conn} do
+    email = "bob#{System.unique_integer([:positive])}@example.com"
+
+    ask = fn ->
+      {:ok, page, _html} = live(conn, "/sign-in")
+      page |> form("#link-form", link: %{email: email}) |> render_submit()
+    end
+
+    for _ <- 1..3, do: assert(ask.() =~ "We sent a link")
+    assert ask.() =~ "Too many links"
   end
 
   test "settings are for members", %{conn: conn} do
@@ -1974,6 +2242,16 @@ defmodule ElxrBBWeb.WritingTest do
 
     assert [%{post_count: 1}] = Board.list_topics(forum.id)
   end
+
+  test "ten posts a minute are enough", %{member: member, topic: topic} do
+    {:ok, page, _html} = live(member, "/topics/#{topic.id}")
+    write = fn n -> page |> form("#write", post: %{body: "Post #{n}"}) |> render_submit() end
+
+    # A new minute may begin on the way, and then 20 are allowed. 21 never are.
+    for n <- 1..21, do: write.(n)
+    assert has_element?(page, ".flash[role=alert]", "Not so fast")
+    assert has_element?(page, "textarea", "Post 21")
+  end
 end
 ```
 
@@ -2041,7 +2319,7 @@ node needs too. `persistent` keeps them when the library starts and loads its de
 
 ```console run
 $ mix check
-Result: 95 passed (3 doctests, 92 tests)
+Result: 102 passed (3 doctests, 99 tests)
 ```
 
 ## Try it
@@ -2083,8 +2361,8 @@ Now you can read it, and change it without fear.
 
 ## What is missing
 
-- Nothing slows down someone who guesses passwords one after another, apart from the
-  slow hash. Lesson 16 deals with limits.
+- The forum only speaks HTTP. The cookie is ready for HTTPS, and lesson 16 adds it.
+- Members cannot delete their account.
 - You cannot change your email address yet. That is the first exercise.
 - Only `iex` can open a forum, and nobody can remove a post that is not their own.
   Moderators arrive in lesson 14.
@@ -2098,6 +2376,7 @@ forum will tell you.
 - Check permission where the change is made. A hidden button is not a check.
 - Store hashes of passwords and tokens, never the values themselves.
 - A session that is a row in a table can be ended.
+- Limit what a program could do thousands of times.
 - Give the same answer whether or not an account exists.
 - Test what must not work.
 

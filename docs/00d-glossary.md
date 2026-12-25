@@ -40,6 +40,8 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Exit signal | What a process receives when a linked process crashes, or when it is told to stop | [8](08-counters.md) |
 | Exit | How a process stops because of a problem | [3](03-processes-hold-state.md) |
 | Flash | A message that is shown once, on the next page | [12](12-accounts-and-ownership.md) |
+| Full-text search | Search that compares words, in any of their forms, and not letters | [15](15-pagination-and-search.md) |
+| Generated column | A column that the database works out from other columns, and keeps right | [15](15-pagination-and-search.md) |
 | GenServer | OTP's ready-made process for holding state and answering requests | [3](03-processes-hold-state.md) |
 | Guard | A condition after `when` that a clause must also meet | [1](01-a-project-a-module-a-test.md) |
 | Hash | The result of a function that is easy to run forwards and practically impossible to run backwards | [12](12-accounts-and-ownership.md) |
@@ -50,6 +52,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Immutable | Unable to change. Every Elixir value is; "changing" one makes a new value | [2](02-the-board-as-plain-data.md) |
 | Index | A structure that lets the database find rows without reading them all | [10](10-postgresql-behind.md) |
 | Job | A piece of work saved in the database, to be done soon and tried again if it fails | [11](11-reliable-events-with-oban.md) |
+| Keyset pagination | Asking for the rows after the last one that you saw, and not for page 7 | [15](15-pagination-and-search.md) |
 | Keyword list | A list of pairs with atoms as keys: `[username: "is required"]` | [2](02-the-board-as-plain-data.md) |
 | Link | A tie between two processes: if one crashes, so does the other | [3](03-processes-hold-state.md) |
 | List | Any number of values, in order: `[1, 2, 3]` | [2](02-the-board-as-plain-data.md) |
@@ -81,8 +84,10 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Process | A piece of running code with its own memory, managed by the BEAM | [3](03-processes-hold-state.md) |
 | Protocol | A function whose code depends on the type of the value, open to new types | [9](09-phoenix-in-front.md) |
 | Publish and subscribe | Sending a message to whoever has asked for it, without knowing who they are | [6](06-events.md) |
+| Query plan | The steps that the database takes to answer a query | [15](15-pagination-and-search.md) |
 | Queue | A named line of jobs, with a limit on how many run at once | [11](11-reliable-events-with-oban.md) |
 | Raise | To throw an exception | [1](01-a-project-a-module-a-test.md) |
+| Rate limit | A rule about how often someone may do something | [12](12-accounts-and-ownership.md) |
 | Recursion | A function that handles one piece of the data and calls itself for the rest | [5](05-threads-edits-and-soft-deletion.md) |
 | Reference | A unique value, used to match a reply to its request | [3](03-processes-hold-state.md) |
 | Repo | The module that all database queries go through | [10](10-postgresql-behind.md) |

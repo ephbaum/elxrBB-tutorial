@@ -31,8 +31,8 @@ still change.
 | --- | --- | --- | --- |
 | 13 | [Notifications](13-notifications.md) | Adding a feature by listening to events that already exist | Written |
 | 14 | [Roles and moderation](14-roles-and-moderation.md) | Permissions, and an audit trail built from events | Written |
-| 15 | Pagination and search | Queries that stay fast on a large forum | Planned |
-| 16 | A clustered deployment | Releases, migrations, TLS and rate limits on two nodes | Planned |
+| 15 | [Pagination and search](15-pagination-and-search.md) | Queries that stay fast on a large forum | Written |
+| 16 | A clustered deployment | Releases, migrations and TLS on two nodes | Planned |
 
 Possible extensions after that: voting, Markdown, avatars, private messages and
 an admin dashboard.

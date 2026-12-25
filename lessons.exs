@@ -24,9 +24,11 @@
   # Lesson 11
   {"docs/11-reliable-events-with-oban.md", "3dea46f6fa19b312cc368432a22dde03e896fd6c"},
   # Lesson 12
-  {"docs/12-accounts-and-ownership.md", "fa1ab8aa7a1278601e83e1da10fbc4d01131fa99"},
+  {"docs/12-accounts-and-ownership.md", "9fe2e9c401c873600d882856f4c12a41ebd88edf"},
   # Lesson 13
-  {"docs/13-notifications.md", "36249da490ccc2ca598a09e91e5e9c5b8ccfb524"},
+  {"docs/13-notifications.md", "464d77d50506ce6da0cc8c344f6c3aae727b4b3e"},
   # Lesson 14
-  {"docs/14-roles-and-moderation.md", "7f7c4220df656aab0b4612e1c0f122f2c65f847c"}
+  {"docs/14-roles-and-moderation.md", "0780a8ff8510270eef4a06589756cb7092470574"},
+  # Lesson 15
+  {"docs/15-pagination-and-search.md", "f756ab223e80f6b3b4a79dfaf6f79fa90f43d87f"}
 ]

@@ -372,7 +372,7 @@ it is never sent. For an email about a reply, twice is better than never.
 `Accounts` can say no. Edit `lib/elxrbb/accounts.ex`:
 
 ```diff file=lib/elxrbb/accounts.ex
-@@ -142,6 +142,23 @@
+@@ -143,6 +143,23 @@
      DateTime.diff(DateTime.utc_now(), session.inserted_at, :minute) < @recent_minutes
    end
  
@@ -450,7 +450,7 @@ Edit `config/config.exs`:
 +
  config :swoosh, :api_client, Swoosh.ApiClient.Req
  
- config :elxrbb, ElxrBBWeb.Endpoint,
+ # How slow it is to hash a password. This is what OWASP recommends for SHA-512.
 ```
 
 And `lib/elxrbb/accounts/sign_in_email.ex`:
@@ -584,7 +584,7 @@ Every page passes the number on to the layout. Edit
 `lib/elxrbb_web/live/forum_live.ex`:
 
 ```diff file=lib/elxrbb_web/live/forum_live.ex
-@@ -55,7 +55,7 @@
+@@ -60,7 +60,7 @@
    @impl true
    def render(assigns) do
      ~H"""
@@ -598,7 +598,7 @@ Every page passes the number on to the layout. Edit
 `lib/elxrbb_web/live/sign_in_live.ex`:
 
 ```diff file=lib/elxrbb_web/live/sign_in_live.ex
-@@ -21,7 +21,7 @@
+@@ -30,7 +30,7 @@
    @impl true
    def render(assigns) do
      ~H"""
@@ -636,7 +636,7 @@ The topic page also marks its replies as read. Edit
 -  alias ElxrBB.{Board, Events}
 +  alias ElxrBB.{Board, Events, Notifications}
    alias ElxrBB.Board.{Thread, Views}
-   alias ElxrBBWeb.{NotFoundError, Online, Param}
+   alias ElxrBBWeb.{Limits, NotFoundError, Online, Param}
    alias Phoenix.LiveView.JS
 @@ -15,7 +15,10 @@
  
@@ -660,7 +660,7 @@ The topic page also marks its replies as read. Edit
    # A page without a form can still send events. This is the check that counts.
    @impl true
    def handle_event(_event, _params, %{assigns: %{current_account: nil}} = socket) do
-@@ -118,7 +124,7 @@
+@@ -121,7 +127,7 @@
    @impl true
    def render(assigns) do
      ~H"""
@@ -1055,7 +1055,7 @@ And edit `test/elxrbb/board/concurrency_test.exs`, which has one more table to t
 
 ```console run
 $ mix check
-Result: 109 passed (3 doctests, 106 tests)
+Result: 116 passed (3 doctests, 113 tests)
 ```
 
 ## Try it

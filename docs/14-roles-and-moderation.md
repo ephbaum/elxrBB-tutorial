@@ -964,7 +964,7 @@ Edit `lib/elxrbb_web/live/topic_live.ex`:
    alias ElxrBB.{Board, Events, Notifications}
 -  alias ElxrBB.Board.{Thread, Views}
 +  alias ElxrBB.Board.{Policy, Thread, Views}
-   alias ElxrBBWeb.{NotFoundError, Online, Param}
+   alias ElxrBBWeb.{Limits, NotFoundError, Online, Param}
    alias Phoenix.LiveView.JS
  
 @@ -23,7 +23,7 @@
@@ -1004,8 +1004,17 @@ Edit `lib/elxrbb_web/live/topic_live.ex`:
    def handle_event("cancel", _params, socket), do: {:noreply, write(socket, :topic)}
  
    # Keeps what was typed, so that nothing is lost if the connection drops.
-@@ -64,27 +69,37 @@
-         {:noreply, write(socket, :topic)}
+@@ -59,7 +64,7 @@
+   end
+ 
+   def handle_event("save", %{"post" => params}, socket) do
+-    with :ok <- Limits.write(socket.assigns.current_account.user),
++    with :ok <- Limits.write(socket.assigns.me),
+          {:ok, _post} <- save(socket.assigns, params["body"]) do
+       {:noreply, write(socket, :topic)}
+     else
+@@ -67,27 +72,37 @@
+         {:noreply, socket |> fill(params) |> put_flash(:error, "Not so fast. Wait a minute.")}
  
        {:error, %Ecto.Changeset{errors: errors}} ->
 -        errors = Keyword.put_new(errors, :body, errors[:parent_id])
@@ -1049,7 +1058,7 @@ Edit `lib/elxrbb_web/live/topic_live.ex`:
      end
    end
  
-@@ -115,6 +130,7 @@
+@@ -118,6 +133,7 @@
    defp label(:topic), do: "Reply to the topic"
    defp label({:reply, post}), do: "Reply to #{post.user.username}"
    defp label({:edit, _post}), do: "Edit your post"
@@ -1057,7 +1066,7 @@ Edit `lib/elxrbb_web/live/topic_live.ex`:
  
    defp load(socket) do
      posts = Board.list_posts(socket.assigns.topic.id)
-@@ -127,11 +143,22 @@
+@@ -130,11 +146,22 @@
      <Layouts.app flash={@flash} online={@online} account={@current_account} unread={@unread}>
        <h1>{@topic.title}</h1>
        <p class="meta" id="readers">{@readers} reading this now</p>
@@ -1083,7 +1092,7 @@ Edit `lib/elxrbb_web/live/topic_live.ex`:
          <.input
            field={@form[:body]}
            type="textarea"
-@@ -140,7 +167,9 @@
+@@ -143,7 +170,9 @@
            required
            phx-mounted={@focus && JS.focus()}
          />
@@ -1156,10 +1165,39 @@ Admins can now open forums in the browser. Edit `lib/elxrbb_web/live/forums_live
          <p :if={@recent == []}>Nothing has happened yet.</p>
 ```
 
+Members may write ten posts a minute since lesson 12. A moderator who removes the work
+of a spammer needs more than that. Edit `lib/elxrbb_web/limits.ex`:
+
+```diff file=lib/elxrbb_web/limits.ex
+@@ -7,7 +7,7 @@
+   """
+ 
+   alias ElxrBB.Accounts.Account
+-  alias ElxrBB.Board.User
++  alias ElxrBB.Board.{Policy, User}
+   alias ElxrBB.RateLimit
+ 
+   @quarter 15 * 60
+@@ -20,9 +20,11 @@
+   @spec password(term(), term()) :: :ok | :error
+   def password(ip, email), do: both({:password, ip}, 30, {:password, name(email)}, 5)
+ 
+-  @doc "Before a member writes something."
++  @doc "Before a member writes something. Moderators may have a lot to clean up."
+   @spec write(User.t()) :: :ok | :error
+-  def write(user), do: RateLimit.hit({:write, user.id}, 10, 60)
++  def write(user) do
++    if Policy.staff?(user), do: :ok, else: RateLimit.hit({:write, user.id}, 10, 60)
++  end
+ 
+   defp both(key1, limit1, key2, limit2) do
+     with :ok <- RateLimit.hit(key1, limit1, @quarter), do: RateLimit.hit(key2, limit2, @quarter)
+```
+
 Starting a topic can now be refused, so edit `lib/elxrbb_web/live/forum_live.ex`:
 
 ```diff file=lib/elxrbb_web/live/forum_live.ex
-@@ -43,6 +43,9 @@
+@@ -48,6 +48,9 @@
  
        {:error, %Ecto.Changeset{errors: errors}} ->
          {:noreply, assign(socket, form: to_form(params, as: "topic", errors: errors))}
@@ -1566,6 +1604,15 @@ defmodule ElxrBBWeb.ModerationTest do
     assert has_element?(log, "li", "Reason: Rude")
   end
 
+  test "a moderator who cleans up is not stopped by the limit", context do
+    %{moderator: moderator, topic: topic} = context
+    page = open(moderator, "/topics/#{topic.id}")
+    for n <- 1..21, do: page |> form("#write", post: %{body: "Post #{n}"}) |> render_submit()
+
+    refute has_element?(page, "[role=alert]")
+    assert has_element?(page, "article", "Post 21")
+  end
+
   test "locking a topic takes the form away from members", context do
     %{member: member, moderator: moderator, topic: topic} = context
     [reader, page] = for conn <- [member, moderator], do: open(conn, "/topics/#{topic.id}")
@@ -1661,7 +1708,7 @@ The message for a change that is not allowed has new words. Edit
 
 ```console run
 $ mix check
-Result: 126 passed (3 doctests, 123 tests)
+Result: 134 passed (3 doctests, 131 tests)
 ```
 
 ## Try it
@@ -1719,5 +1766,4 @@ grown.
 
 ---
 
-Next: Lesson 15, "Pagination and search". It is
-[planned](00a-outline.md) but not written yet.
+Next: [Lesson 15, "Pagination and search"](15-pagination-and-search.md).
