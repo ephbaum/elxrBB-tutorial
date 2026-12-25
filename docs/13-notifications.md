@@ -1119,5 +1119,4 @@ gets moderators, who can remove what does not belong, and a record of what they 
 
 ---
 
-Next: Lesson 14, "Roles and moderation". It is
-[planned](00a-outline.md) but not written yet.
+Next: [Lesson 14, "Roles and moderation"](14-roles-and-moderation.md).

@@ -15,6 +15,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | At least once | A promise that work is never lost, although it may be done twice | [11](11-reliable-events-with-oban.md) |
 | Atom | A name that stands for itself, such as `:ok` | [1](01-a-project-a-module-a-test.md) |
 | Atomic | Done as a single step, so that nothing can happen halfway through | [8](08-counters.md) |
+| Audit log | A record of who used which power, when and why | [14](14-roles-and-moderation.md) |
 | Backoff | Waiting longer after each failure before trying again | [11](11-reliable-events-with-oban.md) |
 | BEAM | The virtual machine that runs Erlang and Elixir | [1](01-a-project-a-module-a-test.md) |
 | Behaviour | A set of callbacks that a module agrees to provide, like an interface | [3](03-processes-hold-state.md) |
@@ -74,6 +75,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Pin | `^`, which makes a pattern compare with a variable instead of filling it in | [2](02-the-board-as-plain-data.md) |
 | Pipe | `\|>`, which passes a value on as the first argument of the next call | [1](01-a-project-a-module-a-test.md) |
 | Plug | A step that takes a web request, does something with it and passes it on | [9](09-phoenix-in-front.md) |
+| Policy | The rules about who may do what, in one place | [14](14-roles-and-moderation.md) |
 | Pool | A set of open connections that are borrowed and given back | [10](10-postgresql-behind.md) |
 | Presence | Knowing who is online now, from the processes that are alive | [7](07-presence.md) |
 | Process | A piece of running code with its own memory, managed by the BEAM | [3](03-processes-hold-state.md) |
@@ -85,6 +87,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Reference | A unique value, used to match a reply to its request | [3](03-processes-hold-state.md) |
 | Repo | The module that all database queries go through | [10](10-postgresql-behind.md) |
 | Rescue | To catch an exception and carry on | [8](08-counters.md) |
+| Role | What kind of member someone is, which decides what they may do | [14](14-roles-and-moderation.md) |
 | Router | The part of Phoenix that picks a page by its address | [9](09-phoenix-in-front.md) |
 | Salt | Random data in a password's hash, so that equal passwords look different | [12](12-accounts-and-ownership.md) |
 | Sandbox | A transaction around each test, which is undone at the end | [10](10-postgresql-behind.md) |
@@ -101,6 +104,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Task | A process that does one job and sends back the result | [3](03-processes-hold-state.md) |
 | Token | A long random value that proves something about whoever has it | [12](12-accounts-and-ownership.md) |
 | Transaction | A group of changes that all happen, or none do | [10](10-postgresql-behind.md) |
+| Trigger | A function that the database runs by itself when a row changes | [14](14-roles-and-moderation.md) |
 | Tuple | A few values in fixed positions: `{:ok, 1}` | [2](02-the-board-as-plain-data.md) |
 | Upsert | An insert that says what to do if the row already exists | [13](13-notifications.md) |
 | Webhook | An address that a program sends a request to when something happens | [11](11-reliable-events-with-oban.md) |

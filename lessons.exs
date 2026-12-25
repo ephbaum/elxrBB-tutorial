@@ -26,5 +26,7 @@
   # Lesson 12
   {"docs/12-accounts-and-ownership.md", "fa1ab8aa7a1278601e83e1da10fbc4d01131fa99"},
   # Lesson 13
-  {"docs/13-notifications.md", "36249da490ccc2ca598a09e91e5e9c5b8ccfb524"}
+  {"docs/13-notifications.md", "36249da490ccc2ca598a09e91e5e9c5b8ccfb524"},
+  # Lesson 14
+  {"docs/14-roles-and-moderation.md", "7f7c4220df656aab0b4612e1c0f122f2c65f847c"}
 ]

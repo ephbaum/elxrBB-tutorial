@@ -30,7 +30,7 @@ still change.
 | # | Lesson | What you learn | Status |
 | --- | --- | --- | --- |
 | 13 | [Notifications](13-notifications.md) | Adding a feature by listening to events that already exist | Written |
-| 14 | Roles and moderation | Permissions, and an audit trail built from events | Planned |
+| 14 | [Roles and moderation](14-roles-and-moderation.md) | Permissions, and an audit trail built from events | Written |
 | 15 | Pagination and search | Queries that stay fast on a large forum | Planned |
 | 16 | A clustered deployment | Releases, migrations, TLS and rate limits on two nodes | Planned |
 
