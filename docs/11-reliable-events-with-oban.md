@@ -693,9 +693,15 @@ end
 Bandit.start_link(plug: chat, port: 9999)
 ```
 
-Within a few minutes the message arrives. If you do not want to wait, run
-`Oban.retry_all_jobs(Oban.Job)`. The process that started this work is long gone, and
-the work was done anyway.
+Within a few minutes the message arrives. If you do not want to wait, tell Oban to try
+the jobs that failed again now:
+
+```elixir example
+import Ecto.Query
+Oban.retry_all_jobs(from j in Oban.Job, where: j.state == "retryable")
+```
+
+The process that started this work is long gone, and the work was done anyway.
 
 To use a real channel, create an
 [incoming webhook](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks)

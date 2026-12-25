@@ -2112,5 +2112,4 @@ forum will tell you.
 
 ---
 
-Next: Lesson 13, "Notifications". It is
-[planned](00a-outline.md) but not written yet.
+Next: [Lesson 13, "Notifications"](13-notifications.md).

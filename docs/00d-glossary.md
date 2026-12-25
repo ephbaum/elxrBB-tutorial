@@ -30,6 +30,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Controller | Functions that answer ordinary web requests | [12](12-accounts-and-ownership.md) |
 | Cookie | The secret that nodes must share before they can connect | [6](06-events.md) |
 | Dependency | A library that a project uses, usually from Hex | [9](09-phoenix-in-front.md) |
+| Digest | One message about several things that happened | [13](13-notifications.md) |
 | Doctest | An `iex>` example in documentation that also runs as a test | [1](01-a-project-a-module-a-test.md) |
 | Ecto | Elixir's library for working with databases | [10](10-postgresql-behind.md) |
 | Endpoint | Where every web request enters a Phoenix application | [9](09-phoenix-in-front.md) |
@@ -101,6 +102,7 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Token | A long random value that proves something about whoever has it | [12](12-accounts-and-ownership.md) |
 | Transaction | A group of changes that all happen, or none do | [10](10-postgresql-behind.md) |
 | Tuple | A few values in fixed positions: `{:ok, 1}` | [2](02-the-board-as-plain-data.md) |
+| Upsert | An insert that says what to do if the row already exists | [13](13-notifications.md) |
 | Webhook | An address that a program sends a request to when something happens | [11](11-reliable-events-with-oban.md) |
 | WebSocket | A connection between a browser and a server that stays open in both directions | [7](07-presence.md) |
 | `with` | Runs steps in order, and stops at the first one that does not match | [2](02-the-board-as-plain-data.md) |

@@ -13,7 +13,7 @@ framework arrives, you will know what it is doing for you.
 
 ## Where it stands
 
-Twelve of the sixteen planned lessons are written. The
+Thirteen of the sixteen planned lessons are written. The
 [outline](docs/00a-outline.md) lists the rest.
 
 The finished code for each lesson is in
