@@ -30,5 +30,7 @@
   # Lesson 14
   {"docs/14-roles-and-moderation.md", "0780a8ff8510270eef4a06589756cb7092470574"},
   # Lesson 15
-  {"docs/15-pagination-and-search.md", "f756ab223e80f6b3b4a79dfaf6f79fa90f43d87f"}
+  {"docs/15-pagination-and-search.md", "f756ab223e80f6b3b4a79dfaf6f79fa90f43d87f"},
+  # Lesson 16
+  {"docs/16-a-clustered-deployment.md", "a03c88f0212f857fafc9006a65bcb23b032069e6"}
 ]

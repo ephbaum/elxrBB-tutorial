@@ -1,7 +1,7 @@
 # The elxrBB tutorial
 
 Build a bulletin board in Elixir, from the first module to a deployment on two
-servers.
+connected nodes.
 
 This is for people who can already program, in any language, and who want to
 understand Elixir from the bottom up. You will write a process by hand
@@ -13,8 +13,8 @@ framework arrives, you will know what it is doing for you.
 
 ## Where it stands
 
-Fifteen of the sixteen planned lessons are written. The
-[outline](docs/00a-outline.md) lists the rest.
+All 16 planned lessons are written. The [outline](docs/00a-outline.md) lists them, and
+some ideas for more.
 
 The finished code for each lesson is in
 [ephbaum/elxrBB](https://github.com/ephbaum/elxrBB), one commit per lesson.

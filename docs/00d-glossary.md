@@ -90,9 +90,12 @@ The Elixir terms used so far, with the lesson that explains each one.
 | Rate limit | A rule about how often someone may do something | [12](12-accounts-and-ownership.md) |
 | Recursion | A function that handles one piece of the data and calls itself for the rest | [5](05-threads-edits-and-soft-deletion.md) |
 | Reference | A unique value, used to match a reply to its request | [3](03-processes-hold-state.md) |
+| Release | Your application, its libraries and Erlang in one folder that runs without Mix | [16](16-a-clustered-deployment.md) |
 | Repo | The module that all database queries go through | [10](10-postgresql-behind.md) |
 | Rescue | To catch an exception and carry on | [8](08-counters.md) |
+| Reverse proxy | A program that takes the requests of visitors and passes them on to your nodes | [16](16-a-clustered-deployment.md) |
 | Role | What kind of member someone is, which decides what they may do | [14](14-roles-and-moderation.md) |
+| Rolling deployment | Replacing the nodes one at a time, so that some are always there | [16](16-a-clustered-deployment.md) |
 | Router | The part of Phoenix that picks a page by its address | [9](09-phoenix-in-front.md) |
 | Salt | Random data in a password's hash, so that equal passwords look different | [12](12-accounts-and-ownership.md) |
 | Sandbox | A transaction around each test, which is undone at the end | [10](10-postgresql-behind.md) |

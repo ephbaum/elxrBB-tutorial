@@ -1425,5 +1425,4 @@ using it.
 
 ---
 
-Next: Lesson 16, "A clustered deployment". It is
-[planned](00a-outline.md) but not written yet.
+Next: [Lesson 16, "A clustered deployment"](16-a-clustered-deployment.md).
