@@ -1,15 +1,15 @@
 # Lesson 6: Events
 
-When Bob replies to Ada, more than one part of a forum may care. Ada's page should
-show the reply. The front page has a list of recent activity. Later, Ada should get
-an email, and moderators will want a record of who did what.
+When Bob replies to Ada, more than one part of a forum may care. Ada's page should show
+the reply, and the front page has a list of recent activity. Later, Ada should get an
+email, and moderators will want a record of who did what.
 
-You could call each of those from the code that saves a reply. That code would then
-have to know about every feature that you ever add. This lesson turns it around.
-The board says what happened, and the parts that care listen.
+You could call each of those from the code that saves a reply, but then that code would
+have to know about every feature that you ever add. This lesson turns it around: the
+board says what happened, and the parts that care listen.
 
-This is the main idea behind the rest of the application, so it comes before there
-is a web page or a database. It is easy to build in now and hard to add later.
+The rest of the application is built on this idea, so it comes before there's a web page
+or a database. It's easy to build in now and hard to add later.
 
 Start in the project from [lesson 5](05-threads-edits-and-soft-deletion.md).
 
@@ -52,15 +52,15 @@ defmodule ElxrBB.Board.Event do
 end
 ```
 
-Look at the names. `reply_posted` says what a person did. `post_inserted` would say
-what the storage did. Starting a topic also stores a post, but nobody replied to
-anything, so it is a single event: `topic_started`. A listener should never have to
-work out what people did from which records were touched.
+Look at the names. `reply_posted` says what a person did, where `post_inserted` would
+say what the storage did. Starting a topic also stores a post, but nobody replied to
+anything, so it's a single event: `topic_started`. A listener should never have to work
+out what people did from which records were touched.
 
-The names are in the past tense because an event is a fact. A request can be
-refused, but an event has already happened.
+The names are in the past tense because an event is a fact. You can refuse a request,
+but an event has already happened.
 
-Every event has the same shape. A listener that does not know a type can still see
+Every event has the same shape, so a listener that doesn't know a type can still see
 when it happened, where, and who did it.
 
 ## Let the board announce it
@@ -193,12 +193,12 @@ what happened too. Edit `lib/elxrbb/board.ex`:
      {post, put(board, %{topic | last_post_id: post.id})}
 ```
 
-The board does not send anything. It only adds events to a list, so it is still
-plain data and you can test it without a single process.
+The board doesn't send anything. It only adds events to a list, so it's still plain data
+and you can test it without a single process.
 
-`announce` puts each new event at the **front** of the list, and `take_events` turns
-the list around. A list is a chain that you hold by its first link, so adding to the
-front is quick however long it is. Adding to the end means copying all of it.
+`announce` puts each new event at the **front** of the list, and `take_events` turns the
+list around. A list is a chain that you hold by its first link, so adding to the front
+is quick however long it is, while adding to the end means copying all of it.
 
 `location` finds where something happened. For a post, it looks up the topic and
 asks the same question about that.
@@ -208,10 +208,9 @@ listener, so the text must not be in there.
 
 ## Deliver it
 
-Something has to know who is listening. Erlang comes with a tool for this. **`:pg`**
-(process groups) keeps named groups of processes. A process joins a group, and
-anyone can ask who is in it. When a process ends, it is taken out of its groups
-automatically.
+Something has to know who is listening, and Erlang comes with a tool for that. **`:pg`**
+(process groups) keeps named groups of processes. A process joins a group, and anyone
+can ask who is in it. When a process ends, it's taken out of its groups automatically.
 
 Create `lib/elxrbb/events.ex`:
 
@@ -268,15 +267,17 @@ end
 ```
 
 `publish` finds the members of each group and sends each of them an ordinary message.
-There is nothing more to it. This pattern is called **publish and subscribe**, or
-PubSub. Phoenix has a library for it, which you will meet in lesson 9, and by default
-it is built on `:pg` too.
+That's all there is to it. This is **publish and subscribe**, or PubSub, and you may
+know it as the observer pattern. The difference is that the subscribers here are
+processes, possibly on other machines, and the board holds no references to them.
+Phoenix has a library for it, which you'll meet in lesson 9, and by default it's built
+on `:pg` too.
 
-A process that listens to a topic and to the forum around it is in two groups.
+A process that listens both to a topic and to the forum around it is in two groups.
 `Enum.uniq` makes sure that it gets each event once.
 
 `child_spec` tells a supervisor how to start this module. Until now `use GenServer`
-wrote that function for you. Here the process to start is `:pg` itself, so you write
+wrote that function for you, but here the process to start is `:pg` itself, so you write
 it by hand. `@doc false` leaves it out of the documentation.
 
 Now make the server publish. Edit `lib/elxrbb/board/server.ex`:
@@ -319,12 +320,12 @@ Now make the server publish. Edit `lib/elxrbb/board/server.ex`:
    end
 ```
 
-Save first, then announce. The other way round, a listener could hear about a post,
-go to read it, and not find it.
+Save first, then announce. The other way round, a listener could hear about a post, go
+to read it, and not find it.
 
 ## A feature that nobody has to know about
 
-Now for what this gives you. Suppose the front page needs a list of recent activity.
+Here's what this gives you. Suppose the front page needs a list of recent activity.
 Create `lib/elxrbb/board/recent.ex`:
 
 ```elixir file=lib/elxrbb/board/recent.ex
@@ -370,12 +371,13 @@ end
 ```
 
 This is a GenServer with a new callback. `handle_call` is for requests that expect a
-reply. **`handle_info`** is for any other message, and events are plain messages. It
-returns `{:noreply, state}`, because nobody is waiting for an answer.
+reply, and **`handle_info`** is for any other message. Events are plain messages, so
+they arrive here. It returns `{:noreply, state}`, because nobody is waiting for an
+answer.
 
-The board and the server were not changed to make this work, and neither of them
-knows that it exists. You could delete the file and they would not notice. In
-lesson 13 you will add notifications in the same way.
+You didn't touch the board or the server to make this work, and neither of them knows
+that it exists. You could delete the file and they wouldn't notice. In lesson 14 you'll
+add notifications in the same way.
 
 Start both in `lib/elxrbb/application.ex`:
 
@@ -404,7 +406,7 @@ If `:pg` stops, all subscriptions are lost. The two processes below it start aga
 and `Recent` subscribes again in its `init`. The store is above it, so the data is
 safe.
 
-## Use it
+## Try it
 
 Restart `iex -S mix`. Your `iex` session is a process, so it can subscribe too:
 
@@ -428,9 +430,9 @@ iex> for event <- Recent.list(), do: event.type
 ## On another computer
 
 A running BEAM is called a **node**, and nodes can connect to each other. A pid can
-belong to a process on a different node, and `send` works just the same. `:pg`
-shares its groups between connected nodes. So the code that you have already written
-works across several servers, with no changes.
+belong to a process on a different node, and `send` works just the same. `:pg` shares
+its groups between connected nodes, so the code that you've already written works across
+several servers with no changes.
 
 Open two terminals in the project. In the first:
 
@@ -471,29 +473,29 @@ iex(second@laptop)4> ElxrBB.Board.Server.list_forums(:board)
 []
 ```
 
-The event arrived, but the forum is not there. **The nodes share events, and they do
-not share data.** Each has its own store. A real cluster needs one place that every
-node reads from, and that is the main reason for the database in lesson 10.
+The event arrived, but the forum isn't there. **The nodes share events, but not data.**
+Each has its own store. A real cluster needs one place that every node reads from, which
+is the main reason for the database in lesson 10.
 
-Connected nodes trust each other completely. Any of them can run any code on the
-others. They must all know the same secret, called the **cookie**, which is created
-for you in a file in your home directory. On your own machine that is enough. Never
-leave the port open to the internet.
+Connected nodes trust each other completely, and any of them can run any code on the
+others. They must all know the same secret, called the **cookie**, which is created for
+you in a file in your home directory. That's enough on your own machine, but never leave
+the port open to the internet.
 
 ## What can go wrong
 
 **Nobody was listening.** An event is only a message. If no process is subscribed at
-that moment, it is gone, and it is not sent again later. The same happens if the
-server crashes after it saves a post and before it announces it.
+that moment, it's gone, and it isn't sent again later. The same happens if the server
+crashes after it saves a post and before it announces it.
 
-For a page that updates itself, this does not matter much. The post is safe, and
-the next visit will show it. For an email it does matter, and lesson 11 deals with
-that by storing the work along with the post.
+For a page that updates itself, this doesn't matter much: the post is safe, and the next
+visit will show it. For an email it does matter, and lesson 11 deals with that by
+storing the work along with the post.
 
 **You read first and subscribed second.** Suppose a page loads the posts, and then
-subscribes. A reply that comes between the two is in neither. If you subscribe first
-and then load, that reply may be in both, and you can recognize it by its id. Getting
-something twice is a small problem. Missing it is a hidden one.
+subscribes. A reply that comes between the two is in neither. If you subscribe first and
+then load, that reply may be in both, and you can recognize it by its id. Getting
+something twice is a small problem, but if you miss it, nobody tells you.
 
 ## Test it
 
@@ -698,25 +700,25 @@ Result: 50 passed (4 doctests, 46 tests)
 
 ## What is missing
 
-You can tell that Bob replied. You cannot tell that Bob is here, reading, right now.
-Nothing happened, so there is no event. Lesson 7 looks at that, and finds that `:pg`
-has already done most of the work.
+You can tell that Bob replied, but not that Bob is here, reading, right now. Nothing
+happened, so there's no event. Lesson 7 looks at that, and finds that `:pg` has already
+done most of the work.
 
 ## What to take away
 
-- An event says what someone did, in the past tense. It does not say which records
+- An event says what someone did, in the past tense. It doesn't say which records
   changed.
-- The code that makes a change announces it. It does not know who listens.
+- The code that makes a change announces it. It doesn't know who listens.
 - Save first and announce second. When you listen, subscribe first and read second.
 - These events can be lost. Use them for things that can catch up later.
-- Messages work the same between nodes. Shared data does not come for free.
+- Messages work the same between nodes. Shared data doesn't come for free.
 
 ## Exercises
 
 1. Write a `ElxrBB.Board.Stats` process that counts how many events of each type have
    happened. Did you have to change any existing file other than `application.ex`?
-2. `Recent` starts empty after a crash. Where could it get the last 20 events from?
-   What would you have to store that you do not store now?
+2. `Recent` starts empty after a crash. Where could it get the last 20 events from? What
+   would you have to store that you don't store now?
 3. Subscribe from `iex`, then have another process post 10,000 replies while you do
    nothing. Look at `Process.info(self(), :message_queue_len)`. What does a slow
    listener cost, and who pays for it?

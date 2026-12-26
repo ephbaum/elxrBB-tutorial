@@ -1,23 +1,24 @@
 # Lesson 3: Processes hold state
 
-Lesson 2 ended with a problem. Two people replied at the same moment, and you were
-left with two boards that each had one of the replies.
+Lesson 2 ended with a race condition. Two people replied at the same moment, and
+you were left with two boards that each had one of the replies.
 
-In this lesson one process will hold the current board, and everyone will ask it to
-make changes. You will write that process by hand first, using three basic tools
-built into Elixir. Then you will replace it with a **GenServer**, the version that
-comes with OTP. By that point you will know what it does for you.
+In this lesson one process will hold the current board, and everyone will ask it
+to make changes. You'll write that process by hand first, using three basic
+tools built into Elixir. Then you'll replace it with a **GenServer**, the
+version that comes with OTP, and by that point you'll know what it does for you.
 
 Start in the project from [lesson 2](02-the-board-as-plain-data.md).
 
 ## What a process is
 
-A **process** is a piece of running code with its own memory. All Elixir code runs
-in one. When you type into `iex`, a process runs what you type.
+A **process** is a piece of running code with its own memory. All Elixir code
+runs in one, including whatever you type into `iex`.
 
-These are not the processes that your operating system lists. The BEAM manages its
-own, and they are small: a new one takes less than 3 KB. A busy server can have
-hundreds of thousands. They share your processor's cores, so many can run at once.
+These aren't the processes that your operating system lists. The BEAM manages
+its own, and they're small enough (a new one takes less than 3 KB) that a busy
+server can have hundreds of thousands. They share your processor's cores, so
+many can run at once.
 
 `spawn` starts one, and gives you back its **pid** (process identifier):
 
@@ -27,9 +28,9 @@ iex> is_pid(pid)
 true
 ```
 
-That process worked out `1 + 1`, had nothing left to do, and ended. Nobody saw the
-answer. A process cannot read another one's variables, so if you want the answer,
-the process has to send it to you:
+That process worked out `1 + 1`, had nothing left to do, and ended without
+anyone seeing the answer. A process can't read another one's variables, so if
+you want the answer, the process has to send it to you:
 
 ```elixir iex
 iex> parent = self()
@@ -40,23 +41,24 @@ iex> receive do
 2
 ```
 
-- `self()` is the pid of the process that calls it. It is called outside the `fn`
+- `self()` is the pid of the process that calls it. It's called outside the `fn`
   because inside it, `self()` would be the new process.
-- `send` puts a **message** in another process's **mailbox**. It does not wait for
-  anyone to read it. A message can be any Elixir value.
+- `send` puts a **message** in another process's **mailbox**. It doesn't wait
+  for anyone to read it. A message can be any Elixir value.
 - `receive` takes a message out of the mailbox of the process that runs it. Its
-  clauses work like the clauses of a function: the first one that fits runs. If no
-  message fits, it waits until one arrives.
+  clauses work like the clauses of a function: the first one that fits runs. If
+  no message fits, it waits until one arrives.
 
-If you come from object-oriented code, you may have met locks, which stop two
-threads from changing the same object at once. Processes have no objects in common,
-so there is nothing to lock. They only send each other messages.
+If you've written threaded object-oriented code, you'll have met locks, which
+stop two threads from changing the same object at once. Processes have no
+objects in common, so there's nothing to lock. They only send each other
+messages.
 
 ## A process that remembers
 
-The process above ended after one piece of work. To stay alive, it needs to keep
-waiting for messages. To remember something, it needs to carry a value from one
-message to the next. A function that calls itself does both.
+The process above ended after one piece of work. To stay alive, it has to keep
+waiting for messages, and to remember something, it has to carry a value from
+one message to the next. A function that calls itself does both.
 
 Create `lib/elxrbb/board/server.ex`:
 
@@ -110,14 +112,15 @@ defmodule ElxrBB.Board.Server do
 end
 ```
 
-Start with `loop`. It waits for a request, works out the reply and the new board,
-sends the reply, and calls itself with the new board. No value was changed. The
-board that this process "holds" is just the argument of the current call.
+Start with `loop`. It waits for a request, works out the reply and the new
+board, sends the reply, and calls itself with the new board. No value is ever
+changed: the board that this process "holds" is just the argument of the current
+call.
 
-A function that calls itself forever looks as if it should run out of memory.
-It does not, because the call is the very last thing that `loop` does. There is
-nothing to come back to, so Elixir reuses the space instead of adding to a pile of
-unfinished calls. This is a **tail call**, and it is how every long-lived process
+A function that calls itself forever looks as if it should run out of memory. It
+doesn't, because the call is the very last thing that `loop` does. With nothing
+to come back to, Elixir reuses the space instead of adding to a pile of
+unfinished calls. This is a **tail call**, and it's how every long-lived process
 works.
 
 Now follow one request:
@@ -131,9 +134,10 @@ Now follow one request:
    same reference. The pin in `^ref` makes sure of it. A reply to some other
    request stays in the mailbox.
 
-One module holds code for two processes. That is normal in Elixir, and it confuses
-almost everyone at first. A module is where code is written. A process is where it
-runs. When you read a file like this, keep asking which process runs each function.
+One module holds code for two processes. That's normal in Elixir, and it
+confuses almost everyone at first. A module is where code is written, and a
+process is where it runs. When you read a file like this, keep asking which
+process runs each function.
 
 Try it. If `iex` is already open, run `recompile()` first:
 
@@ -146,9 +150,10 @@ iex> for forum <- Server.list_forums(server), do: forum.name
 ["Elixir", "Off topic"]
 ```
 
-You never touched a board. You only have a pid, and you can give it to as many
-other processes as you like. Their messages line up in one mailbox and the server
-deals with them one by one. Two changes can no longer start from the same board.
+You never touched a board. All you have is a pid, and you can give it to as many
+other processes as you like. Their messages line up in one mailbox and the
+server deals with them one by one, so two changes can no longer start from the
+same board.
 
 ## Where it falls short
 
@@ -167,30 +172,30 @@ iex> try do
 :timeout
 ```
 
-Sending a message to a process that has ended is not an error. The message
-disappears. `call` had no way to know that, so it waited for the full time before
-it gave up.
+Sending a message to a process that has ended isn't an error: the message just
+disappears. `call` had no way to know that, so it waited for the full time
+before it gave up.
 
 Giving up here means an **exit**, which is how a process stops because of a
 problem. Unless something catches it, as `try … catch` does in this example, the
 process that called `exit` ends.
 
-There is more to fix:
+There's more to fix:
 
-- A message that `loop` has no clause for stays in the mailbox for good. Enough of
-  them would fill the memory.
-- There is no way to stop the server politely.
+- A message that `loop` has no clause for stays in the mailbox for good. Enough
+  of them would fill the memory.
+- There's no way to stop the server politely.
 - Nothing notices if the server crashes.
 
-You could add all of this. It would be the same in every server you ever wrote, so
-OTP has already done it.
+You could add all of this yourself, but it would be the same in every server you
+ever wrote, so OTP has already done it.
 
 ## The same thing with GenServer
 
 A GenServer ("generic server") is the loop you just wrote, with those problems
-solved. You supply the parts that are particular to a board. Replace the whole of
-`lib/elxrbb/board/server.ex`. This version also covers everything that a board can
-do:
+solved. You supply the parts that are particular to a board. Replace the whole
+of `lib/elxrbb/board/server.ex` with this version, which also covers everything
+that a board can do:
 
 ```elixir file=lib/elxrbb/board/server.ex
 defmodule ElxrBB.Board.Server do
@@ -312,8 +317,8 @@ defmodule ElxrBB.Board.Server do
 end
 ```
 
-It is longer because the board has ten functions, but each piece matches one that
-you wrote:
+It's longer because the board has ten functions, but each piece matches one that
+you wrote. (The `\\` in `opts \\ []` gives an argument a default value.)
 
 | By hand | With GenServer |
 | --- | --- |
@@ -326,20 +331,22 @@ you wrote:
 ### Callbacks
 
 You write `init` and `handle_call`, but you never call them. GenServer does, so
-they are known as **callbacks**. A set of callbacks that a module agrees to provide
-is a **behaviour**, much like an interface in other languages. `@impl true` says
-"this function is one of them", and the compiler warns you if it is not.
+they're known as **callbacks**. A set of callbacks that a module agrees to
+provide is a **behaviour**, much like an interface in other languages. `@impl
+true` says "this function is one of them", and the compiler warns you if it
+isn't.
 
 `use GenServer` puts some standard code into your module. That includes the
 `child_spec` function that the tests need below.
 
-`handle_call` gets three things: the request, details of who asked, and the current
-**state**. The state is whatever the process carries from one message to the next,
-and here it is the board. The `_` in `_from` marks an argument that is not used.
+`handle_call` gets three things: the request, details of who asked, and the
+current **state**. The state is whatever the process carries from one message to
+the next, and here it's the board. The `_` in `_from` marks an argument that
+isn't used.
 
 ### Starting it
 
-`start_link` starts the process and **links** it to yours. If one of the two
+`start_link` starts the process and **links** it to yours, so if one of the two
 crashes, the other is stopped as well. That may sound like a bad idea, but
 lesson 4 depends on it.
 
@@ -369,13 +376,14 @@ iex> try do
 :noproc
 ```
 
-This time the answer comes at once. `:noproc` means "no process". `GenServer.call`
-**monitors** the server, which asks the BEAM to send a message if that process
-ends. If it has already ended, the message comes straight away.
+This time the answer comes at once. `:noproc` means "no process".
+`GenServer.call` **monitors** the server, which means that it asks the BEAM for
+a message when that process ends. If it has already ended, the message comes
+straight away.
 
 ## Two people reply at once
 
-Here is the problem from the end of lesson 2 again, this time with two real
+Here's the problem from the end of lesson 2 again, this time with two real
 processes:
 
 ```elixir iex
@@ -396,15 +404,15 @@ The opening post and both replies are there.
 A **task** is a process that does one job and sends back the result. `Task.async`
 is `spawn` and `send`, and `Task.await_many` is `receive`, for several at a time.
 
-The board's rules did not change at all. `ElxrBB.Board` still knows nothing about
+The board's rules didn't change at all. `ElxrBB.Board` still knows nothing about
 processes, and its tests from lesson 2 still pass. Keep it that way in your own
-code: put the decisions in plain functions, and let the process do nothing but hold
-the result. Plain functions are far easier to test.
+code: put the decisions in plain functions, which are far easier to test, and
+let the process do nothing but hold the result.
 
 ## A crash costs more now
 
-In lesson 2, a bug in the board lost you one function call. Now it would stop the
-server, and the server holds everyone's posts. It is worth being stricter about
+In lesson 2, a bug in the board lost you one function call. Now it would stop
+the server, which holds everyone's posts, so it's worth being stricter about
 what gets in.
 
 ### Mistakes in the code
@@ -420,18 +428,18 @@ get a warning before the code even runs.
 
 ### Bad data from outside
 
-Anything that a visitor can type should end in `{:error, …}` and never in a crash.
-The board has a hole there. In Elixir, `<<255, 255, 255>>` is a string of three
-bytes, but those bytes are not valid text. Nothing stops a browser from sending
-them:
+Anything that a visitor can type should end in `{:error, …}` and never in a
+crash. The board has a hole there. In Elixir, `<<255, 255, 255>>` is a string of
+three bytes, but those bytes aren't valid **UTF-8**, the encoding that Elixir
+uses for text. Nothing stops a browser from sending them:
 
 ```elixir iex
 iex> ElxrBB.Board.Topic.new(%{title: <<255, 255, 255>>})
 ** (ArgumentError) argument error
 ```
 
-The regular expression in `slugify` refuses to read text that is not valid. One
-bad title would stop the server and take the whole board with it.
+The regular expression in `slugify` refuses to read text that isn't valid, so
+one bad title would stop the server and take the whole board with it.
 
 The check for "is this text?" only looked at whether the value was a binary. Edit
 `lib/elxrbb/board/validation.ex`:
@@ -543,11 +551,11 @@ end
 `start_supervised!` starts a server for one test and stops it when the test ends.
 Each test has its own, so they can all run at the same time.
 
-The third and fourth tests are the reason for this lesson. A hundred replies
-arrive together and none are lost. Fifty people ask for the same username and one
-gets it. Checking that a name is free and then taking it are two steps, but no
-other request can come between them, because the server finishes one request before
-it starts the next.
+The third and fourth tests are why the server exists. A hundred replies arrive
+together and none are lost. Fifty people ask for the same username and one gets
+it. Checking that a name is free and then taking it are two steps, but the
+server finishes one request before it starts the next, so nothing can come
+between them.
 
 ```console run
 $ mix check
@@ -558,12 +566,13 @@ Result: 30 passed (4 doctests, 26 tests)
 
 The board is now safe from two people changing it at once. Two problems are left:
 
-- **Everything is in one process's memory.** If the server stops, for any reason,
-  every post is gone.
-- **Everyone waits in the same line.** That is what you want for changes. But
-  reading a topic also has to wait its turn, although reading cannot harm anything.
+- **Everything is in one process's memory.** If the server stops, for any
+  reason, every post is gone.
+- **Everyone waits in the same line.** That's what you want for changes. But
+  reading a topic also has to wait its turn, although reading can't harm
+  anything.
 
-In lesson 4 you will crash the server on purpose, have it restarted for you, and
+In lesson 4 you'll crash the server on purpose, have it restarted for you, and
 move the data to a place where many processes can read it at once.
 
 ## What to take away
@@ -571,21 +580,22 @@ move the data to a place where many processes can read it at once.
 - A process has its own memory. Processes affect each other only by sending
   messages.
 - A process remembers by calling itself with a new value.
-- A GenServer is that loop with the difficult parts done. You write the callbacks.
+- A GenServer is that loop with the difficult parts done. You write the
+  callbacks.
 - The client functions run in the caller, and the callbacks run in the server.
-- One process that handles one message at a time needs no locks. It is also a line
-  that everyone has to stand in.
+- One process that handles one message at a time needs no locks. It's also a
+  line that everyone has to stand in.
 
 ## Exercises
 
 1. Go back to the hand-written server and make it notice at once that the server
    has gone. Look up `Process.monitor/1`. How close does your `call` get to
    `GenServer.call`?
-2. Add a `:slow` request whose `handle_call` runs `Process.sleep(3_000)`. Send it
-   from a task, then call `list_forums`. How long do you wait? What happens if the
-   sleep is six seconds?
-3. Send the server a message that it does not expect: `send(server, :hello)`. What
-   does GenServer do with it? Find the callback that lets you decide.
+2. Add a `:slow` request whose `handle_call` runs `Process.sleep(3_000)`. Send
+   it from a task, then call `list_forums`. How long do you wait? What happens
+   if the sleep is six seconds?
+3. Send the server a message that it doesn't expect: `send(server, :hello)`.
+   What does GenServer do with it? Find the callback that lets you decide.
 
 ---
 

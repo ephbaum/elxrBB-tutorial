@@ -1,14 +1,14 @@
-# Lesson 15: Pagination and search
+# Lesson 16: Pagination and search
 
-So far the forum has a handful of posts, and everything is fast when there is not much
-of it. In this lesson you give it 220,000 posts and see what breaks. Then you show long
+So far the forum has a handful of posts, and everything is fast when there isn't much of
+it. In this lesson you give it 220,000 posts and see what breaks. Then you show long
 lists one page at a time, and add a search.
 
-Start in the project from [lesson 14](14-roles-and-moderation.md).
+Start in the project from [lesson 15](15-roles-and-moderation.md).
 
 ## Make it slow first
 
-You cannot fix a slow page that you have never seen. Create `priv/repo/many_posts.exs`:
+You can't fix a slow page that you have never seen. Create `priv/repo/many_posts.exs`:
 
 ```elixir file=priv/repo/many_posts.exs
 # Fills the development database, to see how the forum behaves when it is large:
@@ -69,18 +69,17 @@ IO.puts("The large topic is at http://localhost:4000/topics/#{id}")
 ```
 
 This is SQL and not a loop over `Board.create_post`, because PostgreSQL can make all
-these rows in a few seconds by itself. It skips the checks and the events, so it is
-only for a database that you can throw away.
+these rows in a few seconds by itself. It skips the checks and the events, so it's only
+for a database that you can throw away.
 
 ```console
 $ mix run priv/repo/many_posts.exs
 $ iex -S mix phx.server
 ```
 
-Open the large topic. On the machine where this was written, that page was 8.8 MB of
-HTML and took 0.8 seconds. That is for one visitor. The process behind the page also
-keeps all 20,000 posts in memory, and does all of the work again whenever somebody
-replies.
+Open the large topic. On a test machine, that page was 8.8 MB of HTML and took 0.8
+seconds, and that's for one visitor. The process behind the page also keeps all 20,000
+posts in memory, and does all of the work again whenever somebody replies.
 
 ## Which page?
 
@@ -92,18 +91,18 @@ rows, then give me 30". That has two problems:
 - **The list moves.** If a topic goes to the top while you read page 1, everything
   else moves down by one. The last topic of page 1 is now also the first of page 2.
 
-**Keyset pagination** does not count. It says "give me 30 topics that come after this
-one". An index can jump straight to that place, and it does not matter what happened
-further up. The price is that there is no link to page 7, only to the next page. In a
-forum few people will miss it.
+**Keyset pagination** doesn't count. It says "give me 30 topics that come after this
+one". An index can jump straight to that place, and it doesn't matter what happened
+further up. You lose the link to page 7, because there's only a link to the next page,
+but few people will miss it in a forum.
 
-For topics that is easy. They are sorted by `last_post_id`, so the next page is
-whatever has a smaller one.
+That's easy for topics. They're sorted by `last_post_id`, so the next page is whatever
+has a smaller one.
 
 ## The order of a conversation
 
-Posts are harder. They are shown as threads, and a reply that was written today may
-belong below the second post. So "the next 50 by id" would give you 50 replies whose
+Posts are harder. They're shown as threads, and a reply that was written today may
+belong below the second post, so "the next 50 by id" would give you 50 replies whose
 parents are somewhere else.
 
 You need the order in which people read them, and it has to be something that an index
@@ -120,7 +119,7 @@ followed by its own.
 
 PostgreSQL compares arrays like a dictionary compares words: first item by first item,
 and a shorter one comes before a longer one that starts the same way. Sort by path, and
-you get 1, 2, 4, 5, 3. That is exactly what a reader sees from top to bottom.
+you get 1, 2, 4, 5, 3. That's exactly what a reader sees from top to bottom.
 
 Create `priv/repo/migrations/20260106000000_add_paths_and_search.exs`:
 
@@ -183,17 +182,16 @@ defmodule ElxrBB.Repo.Migrations.AddPathsAndSearch do
 end
 ```
 
-- A **generated column** is worked out by the database from other columns. You cannot
-  write to it, so it cannot be wrong.
+- A **generated column** is worked out by the database from other columns. You can't
+  write to it, so it can't be wrong.
 - `WITH RECURSIVE` starts with the posts that answer nobody, then finds the replies to
   those, then the replies to the replies, until there are none left.
-- Paths stop growing after 8 levels. A phone has no room for more, and an index does
-  not accept values of any length. A deeper reply goes next to the post that it
-  answers.
+- Paths stop growing after 8 levels. A phone has no room for more, and an index doesn't
+  accept values of any length. A deeper reply goes next to the post that it answers.
 - `search` is for the second half of this lesson.
 
 These changes rewrite the whole table, and nobody can post in the meantime. With 220,000
-posts that is a matter of seconds. With 200 million you would add the columns in small
+posts that's a matter of seconds. With 200 million you would add the columns in small
 steps.
 
 Edit `lib/elxrbb/board/post.ex`:
@@ -260,7 +258,7 @@ Edit `lib/elxrbb/board/topic.ex`:
 ```
 
 `load_in_query: false` keeps the two columns out of ordinary results. Elixir has no use
-for them, and `:string` is only a stand-in for a type that Ecto does not know.
+for them, and `:string` is only a stand-in for a type that Ecto doesn't know.
 
 Edit `lib/elxrbb/board.ex`:
 
@@ -406,9 +404,9 @@ Edit `lib/elxrbb/board.ex`:
    # Every change goes through here. `fun` makes the change, and returns who did it
 ```
 
-A page is named by the post that it starts with. That also solves a problem that you
-would have had otherwise: a link to a reply does not need to know on which page the
-reply is. It just asks for the page that starts there.
+A page is named by the post that it starts with. That also solves a problem that you'd
+have had otherwise: a link to a reply doesn't need to know on which page the reply is.
+It just asks for the page that starts there.
 
 `previous` reads backwards from the first post of the page, and takes the last one that
 it finds.
@@ -454,7 +452,7 @@ Edit `lib/elxrbb/board/thread.ex`:
 ```
 
 The database has sorted the posts, so `build` only has to nest them. A page may begin in
-the middle of a thread, and then the parent is not there. Such a post moves to the top
+the middle of a thread, and then the parent isn't there. Such a post moves to the top
 level, and the page will say what it answers.
 
 ## Pages of posts
@@ -554,14 +552,14 @@ Edit `lib/elxrbb_web/components/components.ex`:
    def describe(%Event{} = event) do
 ```
 
-You have used `navigate` for links until now. It leaves the page and starts another one.
-`patch` stays: the same process gets the new address and changes only what is
-different. So if you have started to write a reply, it is still there after you have
-looked at the next page.
+You've used `navigate` for links until now. It leaves the page and starts another one.
+`patch` stays: the same process gets the new address and changes only what's different,
+so if you've started to write a reply, it's still there after you've looked at the next
+page.
 
-The browser does not notice any of that, and this is a problem for people who use a
-keyboard or a screen reader. Their focus would stay on a link at the bottom, while the
-new posts are at the top. `JS.focus` moves it.
+The browser doesn't notice any of that, which is a problem for people who use a keyboard
+or a screen reader. Their focus would stay on a link at the bottom, while the new posts
+are at the top. `JS.focus` moves it.
 
 Edit `lib/elxrbb_web/live/topic_live.ex`:
 
@@ -735,15 +733,15 @@ And `lib/elxrbb/notifications/email_worker.ex`:
 ## Search
 
 The simplest search is `body ILIKE '%process%'`. It has to read every post, because an
-index is sorted by how a text begins. It also finds "processor", and it does not find
+index is sorted by how a text begins. It also finds "processor", and it doesn't find
 "processes" if you search for "process crashed".
 
 **Full-text search** works with words. PostgreSQL turns a text into a list of words,
 without their endings and without words such as "the". That list is a `tsvector`, and
 the migration has stored one for each post. The search terms become the same kind of
-words, and the `gin` index knows for each word which posts contain it. A separate
-search server can do more, but it is one more thing to run and to keep up to date. For
-a forum, this goes a long way.
+words, and the `gin` index knows for each word which posts contain it. A separate search
+server can do more, but it's one more thing to run and to keep up to date, and for a
+forum this goes a long way.
 
 Create `lib/elxrbb/search.ex`:
 
@@ -853,14 +851,15 @@ end
 and a minus, and it never fails, whatever you give it.
 
 `ts_headline` cuts out the part of the text around the match, and marks it. By default
-it marks with `<b>`, and you would have to put its result into the page as HTML. But the
-text was written by a member, and could contain a `<script>`. So here the marks are two
-characters that mean nothing, and Elixir takes them out again. The page gets plain
-pieces of text, and escapes them as always.
+it marks with `<b>`, and you'd have to put its result into the page as HTML. But the
+text was written by a member and could contain a `<script>`, so that would undo the
+protection against XSS that you've had since lesson 9. Here the marks are two characters
+that mean nothing, and Elixir takes them out again. The page gets plain pieces of text,
+and escapes them as always.
 
 The forum's language is fixed to English. Words in other languages are found too, but
 only in the form in which they were written. PostgreSQL also reads anything that looks
-like an HTML tag as a tag, so words inside `<` and `>` are not found.
+like an HTML tag as a tag, so words inside `<` and `>` aren't found.
 
 A search costs more than other pages, so it gets a limit too. Edit
 `lib/elxrbb_web/limits.ex`:
@@ -975,7 +974,7 @@ end
 ```
 
 The form has no `phx-submit`. A form that leads to an address has worked in every
-browser for thirty years, and it is the right tool here.
+browser for thirty years, and it's the right tool here.
 
 Edit `lib/elxrbb_web/router.ex`:
 
@@ -1158,9 +1157,9 @@ defmodule ElxrBB.PaginationTest do
 end
 ```
 
-The first test follows the links from page to page, and then checks that every post
-came exactly once and in the right order. That catches the typical mistake with pages,
-which is to lose or repeat a row at the edge.
+The first test follows the links from page to page, and then checks that every post came
+exactly once and in the right order. That catches the typical mistake with pages, which
+is to lose or repeat a row at the edge.
 
 Create `test/elxrbb/search_test.exs`:
 
@@ -1371,7 +1370,7 @@ from the same machine as before:
 | Topic with 20,000 posts | 0.81 s, 8.8 MB | 0.013 s, 24 KB |
 | Forum with 10,000 topics | 0.23 s, 2.9 MB | 0.016 s, 11 KB |
 
-Yours will be different, but the difference should be about as large.
+Your numbers will be different, but the improvement should be about as large.
 
 You can also ask PostgreSQL how it finds something. A **query plan** is the list of
 steps that it takes, and `EXPLAIN ANALYZE` runs a query and shows them. Try this in
@@ -1389,21 +1388,20 @@ for word <- ["supervisor", "brave"] do
 end
 ```
 
-"supervisor" is in every fourth generated post. PostgreSQL does not use the search index
-for it. It reads the newest posts one by one, and has 20 of them almost at once.
+"supervisor" is in every fourth generated post, so PostgreSQL doesn't use the search
+index for it. It reads the newest posts one by one, and has 20 of them almost at once.
 "brave" is in only one post, from the seeds, and there it uses the index.
 
-To choose well, PostgreSQL has to know which words are rare. That is why the migration
+To choose well, PostgreSQL has to know which words are rare. That's why the migration
 raises the statistics for the column, and collects them at the end with `ANALYZE`.
-Without the higher number it guessed wrong for "brave",
-read all 220,000 posts, and took 49 milliseconds and not less than 1. So look at the plan, and
-do not assume that an index is used because it exists.
+Without the higher number it guessed wrong for "brave", read all 220,000 posts, and took
+49 milliseconds instead of under 1. So look at the plan, and don't assume that an index
+is used because it exists.
 
 ## What is missing
 
-The forum runs on your machine, started from `iex`. Lesson 16 puts it on servers: how to
-build it, how to start it, and how to replace it with a new version while people are
-using it.
+The forum has names, email addresses and words in it by now, and somebody will want
+theirs back. In lesson 17, members can delete their account.
 
 ## What to take away
 
@@ -1415,7 +1413,7 @@ using it.
 
 ## Exercises
 
-1. The audit log shows the latest 100 entries, and older ones cannot be reached. Give it
+1. The audit log shows the latest 100 entries, and older ones can't be reached. Give it
    pages.
 2. Add `in:` to the search, so that `in:12 supervisor` looks only in forum 12. Which
    module should understand that word?
@@ -1425,4 +1423,4 @@ using it.
 
 ---
 
-Next: [Lesson 16, "A clustered deployment"](16-a-clustered-deployment.md).
+Next: [Lesson 17, "Deleting an account"](17-deleting-an-account.md).

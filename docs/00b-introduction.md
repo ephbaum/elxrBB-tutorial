@@ -20,20 +20,20 @@ gives you a reason to meet each part of it.
 ## The order
 
 1. **Elixir and OTP, lessons 1 to 8.** Plain data first, then processes,
-   supervision, events, presence and counters. There is nothing to install except
+   supervision, events, presence and counters. There's nothing to install except
    Elixir.
-2. **The usual stack, lessons 9 to 12.** Phoenix shows the board in a browser,
-   PostgreSQL stores it, Oban runs background jobs, and people get accounts.
-3. **A board you could run, lessons 13 to 16.** Notifications, moderation, search
-   and a deployment on two nodes.
+2. **The usual stack, lessons 9 to 13.** Phoenix shows the board in a browser,
+   PostgreSQL stores it, Oban runs background jobs, and people sign in and write.
+3. **A board you could run, lessons 14 to 18.** Notifications, moderation,
+   search, members who leave, and a deployment on two nodes.
 
-Events get their own lesson early, before there is a database. A system that says
+Events get their own lesson early, before there's a database. A system that says
 what happened, rather than only storing the result, is easy to extend later. A
-system that does not is hard to change. Lesson 13 is where that pays off.
+system that doesn't is hard to change. Lesson 14 is where that pays off.
 
 ## What you need
 
-You should be comfortable with programming, a terminal and Git. You do not need
+You should be comfortable with programming, a terminal and Git. You don't need
 any Elixir, or any other functional language.
 
 macOS, Linux and Windows all work. If you use Windows, start with
@@ -41,7 +41,7 @@ macOS, Linux and Windows all work. If you use Windows, start with
 
 Some lessons compare functional code with object-oriented code, because that is
 the style most people learn first. Those comparisons explain the idea in general
-terms and do not assume a particular language or framework.
+terms and don't assume a particular language or framework.
 
 ## How to read a lesson
 

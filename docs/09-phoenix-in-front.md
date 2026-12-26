@@ -1,21 +1,22 @@
 # Lesson 9: Phoenix in front
 
-The board has everything except a page to look at. In this lesson you put
-**Phoenix**, Elixir's web framework, in front of it. You will be able to browse the
-forum, and watch a reply appear in the browser when you post it from `iex`.
+The board has everything except a page to look at. In this lesson you put **Phoenix**,
+Elixir's web framework, in front of it, so that you can browse the forum and watch a
+reply appear in the browser when you post it from `iex`.
 
-This is the largest lesson so far, but most of it connects parts that you have
-already built. A page in Phoenix can be a process. It will subscribe to events, enter
-a place, read from the store, and handle messages.
+It's a long lesson, but most of it connects parts that you've already built. A page in
+Phoenix can be a process: it will subscribe to events, enter a place, read from the
+store, and handle messages. You'll write quite a few files before there's a page to
+open, and "Try it" near the end is where it all comes to life.
 
-Visitors can only read for now. Writing needs a way to know who someone is, and that
-comes with accounts in lesson 12.
+Visitors can only read for now. Before they can write you need a way to know who they
+are, and that comes with accounts in lesson 12.
 
 Start in the project from [lesson 8](08-counters.md).
 
 ## The first dependencies
 
-Until now the project has used nothing but Elixir. Edit `mix.exs`:
+Until now the project has used nothing but Elixir itself. Edit `mix.exs`:
 
 ```diff file=mix.exs
 @@ -6,7 +6,9 @@
@@ -74,9 +75,9 @@ Fetch them. If Mix asks to install Hex, say yes:
 $ mix deps.get
 ```
 
-This also writes `mix.lock`, which records the exact version of every library.
-Commit that file. It makes sure that everyone who works on the project, and the
-server, use the same versions.
+This also writes `mix.lock`, which records the exact version of every library. Commit
+that file, so that everyone who works on the project, and the server, use the same
+versions.
 
 Two small files need to know about the change. CI has to fetch the libraries as well,
 in `.github/workflows/ci.yml`:
@@ -90,7 +91,7 @@ in `.github/workflows/ci.yml`:
        - run: mix check
 ```
 
-`--check-locked` makes CI fail if `mix.lock` does not fit `mix.exs`.
+`--check-locked` makes CI fail if `mix.lock` doesn't fit `mix.exs`.
 
 And the formatter can learn to format HTML inside Elixir. Replace `.formatter.exs`:
 
@@ -149,17 +150,17 @@ config :elxrbb, ElxrBBWeb.Endpoint,
 config :logger, level: :warning
 ```
 
-Phoenix uses `secret_key_base` to sign cookies, so that a visitor cannot change one.
-On a real server it must be a real secret, and never in the repository. Lesson 16
-sets that up, and until then there is no `config/prod.exs`.
+Phoenix uses `secret_key_base` to sign cookies, so that a visitor can't change one. On a
+real server it must be a real secret, and never in the repository. Lesson 18 sets that
+up, and until then there's no `config/prod.exs`.
 
 ## Two things that must not fall together
 
-Phoenix brings its own processes, and they have to go somewhere in the supervision
-tree. The obvious place is the end of the list. But think about what `:rest_for_one`
-would do there. If the board server crashed, everything below it would restart,
-including the web server. Every page that anyone had open would lose its connection,
-over a crash that the board recovers from in an instant.
+Phoenix brings its own processes, and they have to go somewhere in the supervision tree.
+The obvious place is the end of the list, but think about what `:rest_for_one` would do
+there. If the board server crashed, everything below it would restart, including the web
+server. Every page that anyone had open would lose its connection, over a crash that the
+board recovers from in an instant.
 
 The board and the web are two separate parts of the system, so give each its own
 place in the tree. Create `lib/elxrbb/board/supervisor.ex`:
@@ -196,7 +197,7 @@ defmodule ElxrBB.Board.Supervisor do
 end
 ```
 
-It is the same list as before, moved into a supervisor of its own. Now replace
+It's the same list as before, moved into a supervisor of its own. Now replace
 `lib/elxrbb/application.ex`:
 
 ```elixir file=lib/elxrbb/application.ex
@@ -234,9 +235,9 @@ ElxrBB.Supervisor             one_for_one
 └── ElxrBBWeb.Endpoint        one process for every open page is below here
 ```
 
-`Phoenix.PubSub` does what your `ElxrBB.Events` does, and by default it also uses
-`:pg`. Phoenix needs it for some work of its own. You could rewrite `ElxrBB.Events` on
-top of it, and nothing else would notice. There is no need to, so it stays as it is.
+`Phoenix.PubSub` does what your `ElxrBB.Events` does, and by default it also uses `:pg`.
+Phoenix needs it for some work of its own. You could rewrite `ElxrBB.Events` on top of
+it without anything else noticing, but there's no need to, so it stays as it is.
 
 ## How a request finds its page
 
@@ -293,10 +294,10 @@ defmodule ElxrBBWeb do
 end
 ```
 
-You will see `use ElxrBBWeb, :live_view` at the top of every page. It copies in the
-lines from the function `live_view`, so that you do not repeat them in each file.
-`quote` and `unquote` are how Elixir code writes other code. You do not need to know
-more about them than that here.
+You'll see `use ElxrBBWeb, :live_view` at the top of every page. It copies in the lines
+from the function `live_view`, so that you don't repeat them in each file. `quote` and
+`unquote` are how Elixir code writes other code, and that's all you need to know about
+them here.
 
 Every request goes through the **endpoint** first. Create
 `lib/elxrbb_web/endpoint.ex`:
@@ -334,10 +335,10 @@ defmodule ElxrBBWeb.Endpoint do
 end
 ```
 
-A **plug** is a step that takes a request, does something with it and passes it on.
-The request and the response so far are together in one struct, the **connection**,
-or `conn`. It is a pipeline of plain functions on plain data, like the one in
-`slugify`. `Plug.Static` answers when someone asks for a file. If not, the request
+A **plug** is a step that takes a request, does something with it and passes it on. The
+request and the response so far are together in one struct, the **connection**, or
+`conn`. So the endpoint is a pipeline of plain functions on plain data, like the one in
+`slugify`. `Plug.Static` answers when someone asks for a file, and otherwise the request
 goes on to the next step.
 
 The last step is the **router**, which picks a page by the address. Create
@@ -371,9 +372,9 @@ defmodule ElxrBBWeb.Router do
 end
 ```
 
-The `content-security-policy` header tells the browser to run scripts only from your
-own site. If someone ever got a script into a post, the browser would refuse to run
-it.
+The `content-security-policy` header tells the browser to run scripts only from your own
+site. It's a second line of defence against **cross-site scripting** (XSS): if someone
+ever got a script into a post, the browser would refuse to run it.
 
 ### Addresses
 
@@ -411,13 +412,14 @@ end
 warns you if no route fits. To put a topic into an address, it needs to know what a
 topic looks like there, and it asks the `Phoenix.Param` **protocol**.
 
-A protocol is a function whose code depends on the type of the value, and anyone can
-add a type. Phoenix knows nothing about topics, and `ElxrBB.Board.Topic` knows
-nothing about Phoenix. `defimpl` connects the two without changing either.
+A protocol is a function whose code depends on the type of the value. It's close to an
+interface, except that you can implement it for a type that you don't own, without an
+adapter class in between. Phoenix knows nothing about topics, and `ElxrBB.Board.Topic`
+knows nothing about Phoenix. `defimpl` connects the two without changing either.
 
 `id!` goes the other way. `Integer.parse("12-old-title")` gives `{12, "-old-title"}`.
-The `!` at the end of its name is a custom in Elixir. It means that the function
-raises an error rather than returning one.
+The `!` at the end of a name is a custom in Elixir, and means that the function raises
+an error rather than returning one.
 
 Create the error, `lib/elxrbb_web/not_found_error.ex`:
 
@@ -473,8 +475,12 @@ with a dot, such as `<.time at={…} />`.
 
 - `{…}` puts in a value, and `@name` is short for `assigns.name`.
 - `:if` and `:for` on a tag show it conditionally, or once for each item.
+- `attr` above a component declares a value that it takes, and `slot` declares a place
+  for content between its tags. The compiler warns you when a tag leaves out something
+  required.
 - Every value is **escaped**. If a post contains `<script>`, the page shows those
-  characters as text and does not run them. You get this without asking.
+  characters as text and doesn't run them. This is the first line of defence against
+  XSS, and you get it without asking.
 
 Create `lib/elxrbb_web/components/layouts.ex`, with the parts that all pages share:
 
@@ -612,11 +618,11 @@ defmodule ElxrBBWeb.Components do
 end
 ```
 
-`threads` is lesson 5 again. A thread is a post and its replies, so the component
-shows a post and then uses itself for the replies.
+`threads` is lesson 5 again. A thread is a post and its replies, so the component shows
+a post and then uses itself for the replies.
 
-`describe` turns an event into a sentence. All it needs is the event, because in
-lesson 6 every event was given a type, an actor and a place.
+`describe` turns an event into a sentence. The event is all it needs, because lesson 6
+gave every event a type, an actor and a place.
 
 ## The first live page
 
@@ -670,8 +676,9 @@ defmodule ElxrBBWeb.ForumsLive do
 end
 ```
 
-This is a **LiveView**: a process that holds the state of one page in one browser. It
-is a GenServer inside, and you know its parts:
+This is a **LiveView**: a process that holds the state of one page in one browser. Its
+state lives in a struct called the **socket**, which each callback takes and returns.
+Inside it's a GenServer, and you know its parts:
 
 | GenServer | LiveView |
 | --- | --- |
@@ -680,9 +687,9 @@ is a GenServer inside, and you know its parts:
 | `handle_info` | `handle_info` |
 | | `render`, which turns the state into HTML |
 
-When `assigns` changes, `render` runs again. LiveView works out which parts of the
-page are different and sends only those to the browser. You never write code to
-update the page. You change the state, and the page follows.
+When `assigns` changes, `render` runs again. LiveView works out which parts of the page
+are different and sends only those to the browser. You never write code to update the
+page. You change the state, and the page follows.
 
 **`mount` runs twice.** The first time, it answers an ordinary HTTP request with
 complete HTML, so the page shows at once and search engines can read it. Then the
@@ -690,14 +697,14 @@ browser opens a WebSocket, a new process starts for this page, and `mount` runs
 again there. `connected?(socket)` is only true the second time. Subscribing the first
 time would be pointless, since that process ends as soon as the HTML is sent.
 
-Notice the order in `mount`: subscribe first, then read. Lesson 6 explained why. An
-event that arrives in between can be in `recent` twice, and `Enum.uniq` removes it.
+Notice the order in `mount`: subscribe first, then read, for the reason that lesson 6
+gave. An event that arrives in between can be in `recent` twice, and `Enum.uniq` removes
+it.
 
 ## Who is online, on every page
 
-Every page should count as someone who is present. You could put that in each
-`mount`, but there is a place for things that all pages do. Create
-`lib/elxrbb_web/online.ex`:
+Every page should count as someone who is present. You could put that in each `mount`,
+but there's a place for things that all pages do. Create `lib/elxrbb_web/online.ex`:
 
 ```elixir file=lib/elxrbb_web/online.ex
 defmodule ElxrBBWeb.Online do
@@ -755,7 +762,7 @@ The router names this module in `live_session`, so `on_mount` runs before the `m
 of every page. `attach_hook` lets it look at each message first. `:halt` means "I have
 dealt with this one", and `:cont` passes it on to the page.
 
-There is no code for leaving. The page's process ends when the browser goes away, and
+There's no code for leaving. The page's process ends when the browser goes away, and
 lesson 7 does the rest.
 
 ## Forums and topics
@@ -873,11 +880,11 @@ end
 ```
 
 When an event arrives, both pages read the list again instead of adding the one post
-that they were told about. That is a little more work for the server, and much harder
-to get wrong. The event says that something changed. The store says what is true.
+that they were told about. That's a little more work for the server, and much harder to
+get wrong. The event says that something changed, and the store says what's true.
 
 `role="status"` makes a screen reader say "bob replied" when the text changes. Someone
-who cannot see the new post appear should still find out about it.
+who can't see the new post appear should still find out about it.
 
 ## A script and some style
 
@@ -944,7 +951,7 @@ article { padding: 0.5rem 0; }
 .news:not(:empty) { border-top: 1px solid var(--line); padding-top: 0.5rem; }
 ```
 
-## Look at it
+## Try it
 
 ```console
 $ iex -S mix phx.server
@@ -968,7 +975,7 @@ The forum appears in the browser as you press Enter. Go to the topic, and reply:
 
 Open the same topic in a second window, and "1 reading this now" becomes 2.
 
-Now for the best part. Keep the page open, and crash the board:
+Now keep the page open, and crash the board:
 
 ```elixir example
 Process.exit(Process.whereis(:board), :kill)
@@ -977,9 +984,9 @@ Server.create_post(:board, topic.id, ada.id, %{body: "Still here."})
 
 If the second line fails, you were faster than the supervisor, so run it again. The
 terminal also shows an error from `Views`, which tried to save its last counts to a
-server that was already gone. The browser does not notice any of it. The page's
-process kept running, its subscription is in `Events`, the posts are in the store,
-and the new reply appears.
+server that was already gone. The browser doesn't notice any of it: the page's process
+kept running, its subscription is in `Events`, the posts are in the store, and the new
+reply appears.
 
 ## Test it
 
@@ -1133,7 +1140,7 @@ These tests need no browser and no network. `live` starts the page's process,
 `render_click` sends it what a browser would send, and `has_element?` looks at the
 result.
 
-The test with two nodes has to give the second node its settings, since that is a new
+The test with two nodes has to give the second node its settings, because that's a new
 BEAM that has read no files. Edit `test/elxrbb/cluster_test.exs`:
 
 ```diff file=test/elxrbb/cluster_test.exs
@@ -1156,21 +1163,21 @@ Result: 71 passed (4 doctests, 67 tests)
 ## How this differs from a new Phoenix project
 
 Most people start with `mix phx.new`, which writes all of these files for you, and
-several more. You wrote them by hand to see what each one does. A generated project
-also has:
+several more. You wrote them by hand to see what each one does. A generated project also
+has:
 
 - tools that combine and shrink scripts and styles, and a set of ready-made
   components
 - translations, a dashboard, and a library for sending email
 - a page that reloads itself when you change its code
 
-You will add what the forum needs, when it needs it. If you open a generated project
-now, you should recognize most of it.
+You'll add what the forum needs, when it needs it. If you open a generated project now,
+you should recognize most of it.
 
 ## What is missing
 
-Stop `iex` and start it again, and the forum is empty. It is time for a database. In
-lesson 10, PostgreSQL takes the place of the store. The pages from this lesson will
+Stop `iex` and start it again, and the forum is empty. It's time for a database. In
+lesson 10, PostgreSQL takes the place of the store, and the pages from this lesson will
 hardly have to change.
 
 ## What to take away
@@ -1187,10 +1194,8 @@ hardly have to change.
 1. Show the names of the topics on the front page, under each forum. Which events must
    the page react to now?
 2. Every time someone arrives or leaves, every open page counts everyone again. With
-   1,000 pages open, how much work is one arrival? How could one process do the
-   counting for all of them?
-3. The topic page reads all the posts again for each reply. Read about streams in the
-   documentation for LiveView. What would you gain, and what would become harder?
+   1,000 pages open, how much work is one arrival? How could one process do the counting
+   for all of them?
 
 ---
 

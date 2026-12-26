@@ -1,13 +1,13 @@
-# Lesson 16: A clustered deployment
+# Lesson 18: A clustered deployment
 
 The forum works on your machine. In this last lesson it moves to a server: two nodes
 behind HTTPS, and a way to replace them with a new version while people are writing.
 
-You need [Docker](https://docs.docker.com/get-started/get-docker/) with Compose, which
-you have already used for PostgreSQL. On Windows, run the commands of this lesson in
-WSL2.
+You need [Docker](https://docs.docker.com/get-started/get-docker/) with Compose. If you
+ran PostgreSQL in Docker, you probably have both. On Windows, run the commands of this
+lesson in WSL2.
 
-Start in the project from [lesson 15](15-pagination-and-search.md).
+Start in the project from [lesson 17](17-deleting-an-account.md).
 
 ## The plan
 
@@ -22,16 +22,16 @@ visitors ───────────▶ proxy ───────▶ nod
 
 - A **reverse proxy** takes all requests. It speaks HTTPS and passes each request to a
   node that is well.
-- Two nodes run the same code. They are connected like the two in your cluster tests, so
+- Two nodes run the same code. They're connected like the two in your cluster tests, so
   an event on one reaches the pages on the other.
 - PostgreSQL holds everything that has to last.
 
 All of this runs on one server here. That already lets you deploy without a pause, and
-one node can crash. It does not help if the server itself dies. For that you would put
-the nodes on different machines and let someone else run the database. The application
-would stay the same, because it only knows names and addresses from its settings.
+one node can crash. It doesn't help if the server itself dies. For that you'd put the
+nodes on different machines and let someone else run the database. The application would
+stay the same, because it only knows names and addresses from its settings.
 
-## Settings that are not in the code
+## Settings that aren't in the code
 
 Two libraries are new. Edit `mix.exs`:
 
@@ -74,9 +74,9 @@ config :swoosh, local: false
 config :logger, level: :info
 ```
 
-With `force_ssl`, Phoenix also sends the header `strict-transport-security`. A browser
-that has seen it will not use plain HTTP for your forum again, not even if somebody asks
-it to.
+With `force_ssl`, Phoenix also sends the header `strict-transport-security` (**HSTS**).
+A browser that has seen it won't use plain HTTP for your forum again, not even if
+somebody asks it to.
 
 What differs between servers, and everything secret, comes from the environment. Edit
 `config/runtime.exs`:
@@ -126,9 +126,9 @@ What differs between servers, and everything secret, comes from the environment.
 +end
 ```
 
-`fetch_env!` stops the start if something is missing. That is what you want: a node that
-does not start is noticed at once, and one that cannot send emails is noticed a week
-later.
+`fetch_env!` stops the start if something is missing. That's what you want: you notice
+at once when a node doesn't start, but it might take a week to notice that it can't send
+emails.
 
 ## Find the other node
 
@@ -146,7 +146,7 @@ Edit `lib/elxrbb/application.ex`:
 ```
 
 `DNSCluster` asks for the addresses behind a name every few seconds, and connects to
-each one that it does not know yet. On your own machine there is no such name, and
+each one that it doesn't know yet. On your own machine there's no such name, and
 `:ignore` starts nothing.
 
 For that to work, every node has to be named after its address. Create
@@ -160,15 +160,15 @@ export RELEASE_DISTRIBUTION=name
 export RELEASE_NODE="elxrbb@$(hostname -i | cut -d' ' -f1)"
 ```
 
-Nodes only talk to others that know the same secret, the **cookie**. It has nothing to
-do with cookies in a browser. Whoever has it can run any code on your nodes, and what
-they say to each other is not encrypted. So the nodes belong in a private network, and
-the ports for this must never be open to the internet.
+Nodes only talk to others that know the same secret, the **cookie** from lesson 6. It
+has nothing to do with cookies in a browser. Whoever has it can run any code on your
+nodes, and what they say to each other isn't encrypted. So the nodes belong in a private
+network, and the ports for this must never be open to the internet.
 
 ## Who is there, and is all well?
 
-Your limits from lesson 12 count by address. But now each request comes from the proxy,
-so all visitors would share one. Create `lib/elxrbb_web/client_ip.ex`:
+Your limits from lesson 12 count by IP address. But now each request comes from the
+proxy, so all visitors would share one. Create `lib/elxrbb_web/client_ip.ex`:
 
 ```elixir file=lib/elxrbb_web/client_ip.ex
 defmodule ElxrBBWeb.ClientIP do
@@ -299,9 +299,9 @@ defmodule ElxrBBWeb.Health do
 end
 ```
 
-A **plug** is the small part that Phoenix applications are made of: a function that
-takes a `conn` and returns one. `halt` says that no other plug has to look at it. Edit
-`lib/elxrbb_web/endpoint.ex`:
+This is a plug of your own, like the ones that you've put into the pipeline since lesson
+9: it takes a `conn` and returns one. `halt` says that no other plug has to look at it.
+Edit `lib/elxrbb_web/endpoint.ex`:
 
 ```diff file=lib/elxrbb_web/endpoint.ex
 @@ -13,7 +13,9 @@
@@ -319,11 +319,11 @@ takes a `conn` and returns one. `halt` says that no other plug has to look at it
 
 ## A release
 
-On the server there is no Mix and no source code. `mix release` puts your compiled
+On the server there's no Mix and no source code. `mix release` puts your compiled
 application, its libraries and Erlang itself into one folder, a **release**. You start
 it with `bin/elxrbb start`.
 
-Without Mix there is no `mix ecto.migrate` either. Create `lib/elxrbb/release.ex`:
+Without Mix there's no `mix ecto.migrate` either. Create `lib/elxrbb/release.ex`:
 
 ```elixir file=lib/elxrbb/release.ex
 defmodule ElxrBB.Release do
@@ -401,7 +401,7 @@ CMD ["bin/elxrbb", "start"]
 ```
 
 The first part builds, and the second part keeps only the result. Your source code and
-the tools are not in the final image, and the forum does not run as `root`. Both parts
+the tools aren't in the final image, and the forum doesn't run as `root`. Both parts
 start from the same version of Debian, because Erlang uses libraries of the system.
 
 Create `.dockerignore`. It keeps everything else away from Docker, above all `.env`:
@@ -561,23 +561,23 @@ $ chmod +x bin/deploy
 ```
 
 This is a **rolling deployment**. While `node_a` restarts, everyone is on `node_b`, and
-the other way around. `--wait` waits for the health check. If the new version does not
+the other way around. `--wait` waits for the health check. If the new version doesn't
 start, the script stops there, and the old `node_b` goes on.
 
 A page that was open on the old node loses its connection and connects to the other one.
 The new process gets the address of the page, and the text that somebody was typing. You
-prepared for that in lesson 12, with `phx-change`.
+prepared for that in lesson 13, with `phx-change`.
 
 For a short time, both versions run against one database that has already changed. So
 the old code has to be able to live with the new tables:
 
-- **Adding is safe.** The old code does not know about a new column with a default.
-- **Removing takes two deployments.** The first one brings code that does not use the
+- **Adding is safe.** The old code doesn't know about a new column with a default.
+- **Removing takes two deployments.** The first one brings code that doesn't use the
   column any more. The second one removes it.
 - **Renaming is adding and removing.**
 
 Nodes with different versions also send each other events. The same rule applies: a new
-kind of event should not crash an old page.
+kind of event shouldn't crash an old page.
 
 ## Test it
 
@@ -624,11 +624,11 @@ end
 
 ```console run
 $ mix check
-Result: 157 passed (3 doctests, 154 tests)
+Result: 170 passed (3 doctests, 167 tests)
 ```
 
-A test cannot tell you whether the setup works. For that, you start it. Create
-`compose.local.yml`, which adds a mailbox:
+A test can't tell you whether the setup works, so start it. Create `compose.local.yml`,
+which adds a mailbox:
 
 ```yaml file=compose.local.yml
 # For trying the setup on your own computer. Emails stay in a mailbox that you can read
@@ -679,7 +679,7 @@ CI can do the same after every change. Edit `.github/workflows/ci.yml`:
 
 ## Try it
 
-Stop the server on your machine if it is still running, and then:
+Stop the server on your machine if it's still running, and then:
 
 ```console
 $ cp .env.local.example .env
@@ -697,16 +697,16 @@ $ docker compose exec node_a bin/elxrbb rpc "IO.inspect(Node.list())"
 ```
 
 `remote` gives you an `iex` inside a running node. Use it to make yourself an admin, as
-in lesson 14:
+in lesson 15:
 
 ```console
 $ docker compose exec node_a bin/elxrbb remote
 ```
 
-Now for the best part. Open a topic in two windows and start to write a reply. Change
-something that you can see, for example a heading, and run `bin/deploy` again. The text is
-still there when it has finished. On the machine where this was written, a script asked
-for a page 222 times during a deployment, and got an answer every time.
+Open a topic in two windows and start to write a reply. Change something that you can
+see, for example a heading, and run `bin/deploy` again. The text is still there when it
+has finished. In a trial run, a script asked for a page 222 times during a deployment,
+and got an answer every time.
 
 Then try the opposite, and end a node without a warning:
 
@@ -716,7 +716,7 @@ $ docker compose kill node_a
 
 The forum goes on. `docker compose up --detach node_a` brings the node back.
 
-When you are done, `docker compose down --volumes` removes everything, **including the
+When you're done, `docker compose down --volumes` removes everything, **including the
 database**.
 
 ## On a real server
@@ -735,15 +735,14 @@ $ docker compose exec -T db pg_dump --username postgres --format custom elxrbb >
 ```
 
 Run it every night, keep the files on another machine, and restore one now and then. A
-backup that nobody has ever restored is only a hope.
+backup that nobody has ever restored is only a hope. Backups also remember members who
+have deleted their account, so decide how long you keep them, and delete the old ones.
 
 ## What is missing
 
 You can run this, and people can use it. These are the next things that a forum with
 real members needs:
 
-- **Deleting an account.** People have a right to that in many countries. Think about
-  what happens to their posts, and to answers that quote them.
 - **Watching it.** Phoenix, Ecto and Oban report what they do through `:telemetry`, and
   tools such as Prometheus can collect that. Start with a service that opens `/health`
   every minute and tells you when it fails.
@@ -764,8 +763,8 @@ real members needs:
    commit from?
 2. The limits count per node, so two nodes allow twice as much. Move the counters into
    PostgreSQL. What does that cost, and for which limits is it worth it?
-3. Let members delete their account. Which tables know about a person? Look at jobs and
-   at the audit log, too.
+3. Restore a backup in which a member still has the account that they deleted since. How
+   would you find out, and what would you have to keep to delete it again?
 
 ---
 
@@ -773,5 +772,5 @@ That was the last lesson. You began with a function that turned a title into a s
 now you have a forum: processes that watch each other, events that cross machines, jobs
 that survive a crash, and pages that stay open while you replace the code behind them.
 
-You know what is underneath, too. When you join a team with a large Elixir system, you
-will recognize the pieces. Now build something of your own.
+You know what's underneath, too. When you join a team with a large Elixir system, you'll
+recognize the pieces. Now build something of your own.

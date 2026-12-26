@@ -1,17 +1,17 @@
-# Lesson 14: Roles and moderation
+# Lesson 15: Roles and moderation
 
-Sooner or later someone posts an advertisement, or an insult. A forum needs people who
-can do something about it. Those people have power over others, so it should be clear
-what they may do, and there should be a record of what they did.
+Sooner or later someone posts an advertisement, or an insult, and a forum needs people
+who can do something about it. Those people have power over others, so it should be
+clear what they may do, and there should be a record of what they did.
 
 In this lesson you give members roles, put the rules in one place, and write an audit
 log that nobody can change.
 
-Start in the project from [lesson 13](13-notifications.md).
+Start in the project from [lesson 14](14-notifications.md).
 
 ## The rules
 
-The role has been in the user record since lesson 2, and nothing has used it. Now it
+The role has been in the user record since lesson 2 without anything using it. Now it
 gets a meaning:
 
 | | Member | Moderator | Admin |
@@ -26,11 +26,11 @@ gets a meaning:
 | Give out roles | | | yes, but not to themselves |
 
 Nobody can edit another person's words, not even an admin. Removing a post says "this
-does not belong here". Editing one would make a person say something that they did not
+does not belong here". Editing one would make a person say something that they didn't
 say.
 
-Admins cannot change their own role. It sounds petty, but it means that there is always
-at least one admin left when only one is at work.
+Admins can't change their own role. It sounds petty, but it means that there's always at
+least one admin left when only one is at work.
 
 A **policy** is the code for a table like this. Create `lib/elxrbb/board/policy.ex`:
 
@@ -93,10 +93,13 @@ defmodule ElxrBB.Board.Policy do
 end
 ```
 
-It is a pure function, like the code in the first lessons. It needs no database and no
-process, so it is easy to read and quick to test. The last clause is the most
-important. A new action is forbidden until someone writes a rule for it, so if you
-forget one, you hear complaints and not about an accident.
+It's a pure function, like the code in the first lessons. It needs no database and no
+process, so it's easy to read and quick to test. You might expect a method on each kind
+of user here, with `Moderator` overriding `Member`. One function with a clause for each
+rule keeps the whole table in one place instead.
+
+The last clause is the most important. A new action is forbidden until someone writes a
+rule for it, so if you forget one, you hear complaints and not about an accident.
 
 ## Tables
 
@@ -146,10 +149,10 @@ end
 the first one, in case you go back.
 
 A **trigger** is a function that PostgreSQL runs by itself. This one refuses every
-attempt to change or delete a row in the log. An application that has a mistake, or an
-admin with something to hide, gets an error. It is not a perfect protection, because
-someone with full access to the database could remove the trigger. But nobody does
-that by accident.
+attempt to change or delete a row in the log, so an application with a mistake in it, or
+an admin with something to hide, gets an error. It isn't perfect protection, because
+someone with full access to the database could remove the trigger, but nobody does that
+by accident.
 
 Edit `lib/elxrbb/board/user.ex`:
 
@@ -335,20 +338,20 @@ end
 `record` gets an event. By now an event knows everything that a log needs: what
 happened, to what, where, and who did it. Only the reason is new.
 
-You have reacted to events in two ways so far. This is the third, and it helps to see
-them side by side:
+You've reacted to events in two ways so far. This is the third, and it helps to see them
+side by side:
 
 | | Runs | If it fails | Used for |
 | --- | --- | --- | --- |
 | A process that listens | After the commit | Nobody notices | Open pages |
-| A job | A little later | It is tried again | Email, chat, notifications |
+| A job | A little later | It's tried again | Email, chat, notifications |
 | A call in the transaction | At the same time | The change is undone | The audit log |
 
-The log needs the strictest one. If there is no entry, then the thing did not happen,
-and the other way around. It also turns "a reason is required" into a rule that cannot
-be avoided. The missing reason makes the entry invalid, and that undoes the deletion.
+The log needs the strictest one: if there's no entry, then the thing didn't happen, and
+the other way around. It also turns "a reason is required" into a rule that can't be
+avoided. The missing reason makes the entry invalid, and that undoes the deletion.
 
-Do not use this way for everything. Whatever runs in the transaction makes the change
+Don't use this way for everything. Whatever runs in the transaction makes the change
 slower, and can make it fail.
 
 Add the reason and the new types to `lib/elxrbb/board/event.ex`:
@@ -394,8 +397,8 @@ Add the reason and the new types to `lib/elxrbb/board/event.ex`:
  end
 ```
 
-Not all of this is news for everyone. The front page lists recent events, and it is
-not a place to tell the world who was suspended. Edit `lib/elxrbb/events.ex`:
+Not all of this is news for everyone. The front page lists recent events, and it isn't a
+place to tell the world who was suspended. Edit `lib/elxrbb/events.ex`:
 
 ```diff file=lib/elxrbb/events.ex
 @@ -4,7 +4,7 @@
@@ -431,6 +434,15 @@ not a place to tell the world who was suspended. Edit `lib/elxrbb/events.ex`:
 ```
 
 ## Ask before every change
+
+This is the longest change in the lesson, but it does the same few things over and over.
+Look for these as you read:
+
+- `allow` asks the policy before each change, where the board used to compare ids.
+- `change` takes a reason, and records the event in the audit log inside the
+  transaction.
+- The new functions at the end (`suspend_user`, `set_role` and the rest) share one
+  helper, `change_user`.
 
 Edit `lib/elxrbb/board.ex`:
 
@@ -733,23 +745,22 @@ Edit `lib/elxrbb/board.ex`:
 ```
 
 `lock_own_post` had two jobs, to lock the post and to check its owner. Now it only
-locks, and `allow` asks the policy. Two details are easy to miss:
+locks, and `allow` asks the policy. Two details deserve a closer look.
 
 **The user is read again for every change.** The page got its copy of the user when it
 was opened, perhaps an hour ago. If an admin has taken away someone's role since then,
 the old copy still says `:moderator`. So the board uses only the id, and reads the rest
 from the database.
 
-**A lock can arrive in the middle.** Suppose a member sends a reply. The board reads
-the topic, which is open. Then a moderator locks it, and then the reply is saved. To
-prevent that, `count_post` repeats the condition in the update that every reply needs
-anyway. If the topic was locked in the meantime, no row matches, and the transaction
-undoes the post. It is lesson 10's rule again: let the database decide at the moment
-of writing.
+**A lock can arrive in the middle.** Suppose a member sends a reply. The board reads the
+topic, which is open. Then a moderator locks it, and then the reply is saved. To prevent
+that, `count_post` repeats the condition in the update that every reply needs anyway. If
+the topic was locked in the meantime, no row matches, and the transaction undoes the
+post. It's lesson 10's rule again: let the database decide at the moment of writing.
 
 ## Pages
 
-Moderators get a page for the log. Everyone else should not even learn that it exists.
+Moderators get a page for the log, and nobody else should even learn that it exists.
 Edit `lib/elxrbb_web/auth.ex`:
 
 ```diff file=lib/elxrbb_web/auth.ex
@@ -830,7 +841,8 @@ Edit `lib/elxrbb_web/components/layouts.ex`:
            <button>Sign out</button>
 ```
 
-Edit `lib/elxrbb_web/components/components.ex`:
+Posts get their moderation buttons in the shared component. Edit
+`lib/elxrbb_web/components/components.ex`:
 
 ```diff file=lib/elxrbb_web/components/components.ex
 @@ -3,7 +3,7 @@
@@ -953,9 +965,10 @@ Edit `lib/elxrbb_web/components/components.ex`:
 ```
 
 The buttons ask the same policy as the board. If a rule changes, both follow, and you
-will not have a button that never works.
+won't have a button that never works.
 
-Edit `lib/elxrbb_web/live/topic_live.ex`:
+The topic page learns to lock a topic and to ask for a reason. Edit
+`lib/elxrbb_web/live/topic_live.ex`:
 
 ```diff file=lib/elxrbb_web/live/topic_live.ex
 @@ -4,7 +4,7 @@
@@ -1105,8 +1118,8 @@ Edit `lib/elxrbb_web/live/topic_live.ex`:
      </Layouts.app>
 ```
 
-A moderator who removes a post uses the form that is already on the page. It only asks
-a different question.
+A moderator who removes a post uses the form that's already on the page. It only asks a
+different question.
 
 Admins can now open forums in the browser. Edit `lib/elxrbb_web/live/forums_live.ex`:
 
@@ -1165,7 +1178,7 @@ Admins can now open forums in the browser. Edit `lib/elxrbb_web/live/forums_live
          <p :if={@recent == []}>Nothing has happened yet.</p>
 ```
 
-Members may write ten posts a minute since lesson 12. A moderator who removes the work
+Members may write ten posts a minute since lesson 13. A moderator who removes the work
 of a spammer needs more than that. Edit `lib/elxrbb_web/limits.ex`:
 
 ```diff file=lib/elxrbb_web/limits.ex
@@ -1367,9 +1380,38 @@ Edit `priv/static/app.css`:
  .actions { display: flex; gap: 0.5rem; margin: 0.25rem 0 0; }
 ```
 
+## Try it
+
+```console run
+$ mix ecto.migrate
+```
+
+```console
+$ iex -S mix phx.server
+```
+
+Only an admin can make another admin, so someone has to be the first. Sign in, and then
+use the name that you chose:
+
+```elixir example
+user = ElxrBB.Repo.get_by!(ElxrBB.Board.User, username: "you")
+ElxrBB.Board.set_role(:system, user.id, :admin)
+```
+
+Load the page again, and open a forum. Then sign in as someone else in a private
+window, post something rude, and deal with it as the admin. The other window follows
+along. At the end, read the audit log.
+
+Try to tidy it up, too:
+
+```elixir example
+ElxrBB.Repo.delete_all(ElxrBB.Audit.Entry)
+```
+
 ## Test it
 
-Create `test/elxrbb/board/policy_test.exs`:
+The policy comes first, because it can be tested without anything else. Create
+`test/elxrbb/board/policy_test.exs`:
 
 ```elixir file=test/elxrbb/board/policy_test.exs
 defmodule ElxrBB.Board.PolicyTest do
@@ -1424,10 +1466,12 @@ end
 ```
 
 This is the table from the start of the lesson, written as data. For each line the test
-asks for everyone, not only for those who may. A rule that is too generous fails here
-just like one that is too strict.
+asks for everyone, not only for those who may, so a rule that's too generous fails here
+just like one that's too strict.
 
-Create `test/elxrbb/moderation_test.exs`:
+The next file checks the board and the log together. If you only read one test in it,
+make it the one where a missing reason undoes the deletion. Create
+`test/elxrbb/moderation_test.exs`:
 
 ```elixir file=test/elxrbb/moderation_test.exs
 defmodule ElxrBB.ModerationTest do
@@ -1686,7 +1730,7 @@ defmodule ElxrBBWeb.ModerationTest do
 end
 ```
 
-The message for a change that is not allowed has new words. Edit
+The message for a change that isn't allowed has new words. Edit
 `test/elxrbb_web/writing_test.exs`:
 
 ```diff file=test/elxrbb_web/writing_test.exs
@@ -1711,40 +1755,11 @@ $ mix check
 Result: 134 passed (3 doctests, 131 tests)
 ```
 
-## Try it
-
-```console run
-$ mix ecto.migrate
-```
-
-```console
-$ iex -S mix phx.server
-```
-
-Only an admin can make another admin, so someone has to be the first. Sign in, and then
-use the name that you chose:
-
-```elixir example
-user = ElxrBB.Repo.get_by!(ElxrBB.Board.User, username: "you")
-ElxrBB.Board.set_role(:system, user.id, :admin)
-```
-
-Load the page again, and open a forum. Then sign in as someone else in a private
-window, post something rude, and deal with it as the admin. The other window follows
-along. At the end, read the audit log.
-
-Try to tidy it up, too:
-
-```elixir example
-ElxrBB.Repo.delete_all(ElxrBB.Audit.Entry)
-```
-
 ## What is missing
 
 The forum works, but it has only seen a few posts. Every page still loads everything: a
 topic with 10,000 replies would load all of them, for each visitor, after each new
-reply. And nobody can find an old discussion. Lesson 15 is about a forum that has
-grown.
+reply. And nobody can find an old discussion. Lesson 16 is about a forum that has grown.
 
 ## What to take away
 
@@ -1766,4 +1781,4 @@ grown.
 
 ---
 
-Next: [Lesson 15, "Pagination and search"](15-pagination-and-search.md).
+Next: [Lesson 16, "Pagination and search"](16-pagination-and-search.md).

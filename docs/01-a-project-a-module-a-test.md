@@ -1,17 +1,17 @@
 # Lesson 1: A project, a module, a test
 
-You will create the elxrBB project and write its first real module: the one that
-turns a topic title such as "What's new in Elixir?" into `whats-new-in-elixir`
-for its URL. It is a small job, and it needs most of the Elixir you will use
-every day.
+You'll create the elxrBB project and write its first real module, which turns a
+topic title such as "What's new in Elixir?" into `whats-new-in-elixir` for its
+URL. It's a small job, but it takes a good part of the Elixir you'll use every
+day.
 
-There is no Phoenix yet, and no database. Many introductions to Elixir begin with
-them. This series begins with the language, and adds them once you can see what
-they are built on.
+There's no Phoenix yet, and no database. Many introductions to Elixir begin with
+them. This series starts with the language and adds them later, once you can see
+what they're built on.
 
 You should already know how to program, in any language. If yours is
-object-oriented, look out for the places where this lesson compares the two
-styles. New Elixir terms are in **bold** where they are explained, and the
+object-oriented, look out for the places where the lessons compare the two
+styles. New Elixir terms are in **bold** where they're explained, and the
 [glossary](00d-glossary.md) collects them.
 
 ## Install Elixir
@@ -32,15 +32,15 @@ $ sh install.sh elixir@1.20.5 otp@29.2.1
 It finishes by printing two `export PATH=…` lines. Add them to your shell profile,
 such as `~/.bashrc` or `~/.zshrc`, and open a new terminal.
 
-**On another Linux distribution**, the script stops with a message that it is not
+**On another Linux distribution**, the script stops with a message that it isn't
 supported. Use a version manager such as [mise](https://mise.jdx.dev) or
 [asdf](https://asdf-vm.com), which also work on macOS and Ubuntu. Check the
-version before you use your system's package manager, because it is often years
+version before you use your system's package manager, because it's often years
 old.
 
-Two names, because there are two things. **Erlang/OTP** is the virtual machine,
-called the BEAM, plus the libraries that come with it. **Elixir** is a language
-that compiles to run on that machine.
+There are two names because there are two things. **Erlang/OTP** is the virtual
+machine, called the BEAM, plus the libraries that come with it. **Elixir** is a
+language that compiles to run on that machine.
 
 ```console run
 $ elixir --version
@@ -93,16 +93,16 @@ defmodule ElxrBB.Board.Slug do
 end
 ```
 
-A **module** is a named group of functions. The last expression in a function is
-its return value, so there is no `return` keyword.
+A **module** is a named group of functions. There's no `return` keyword, because
+the last expression in a function is its return value.
 
-This is the first difference from object-oriented code. There, an object keeps
-data and the methods that work on it together, and a method can change the object
-it belongs to. You might write `title.slugify()`. Here, a module holds only
-functions. It has no instances and remembers nothing between calls. You pass the
-title in, and a new value comes out: `Slug.slugify(title)`. Given the same title,
-this function always gives the same answer, so there is nothing to set up before
-you test it.
+If you come from object-oriented code, this is the first difference. An object
+keeps data together with the methods that work on it, and a method can change
+the object it belongs to, so you might write `title.slugify()`. A module holds
+only functions. It has no instances and remembers nothing between calls. You
+pass the title in and a new value comes out: `Slug.slugify(title)`. The same
+title always gives the same answer, so there's nothing to set up before you test
+it.
 
 `|>` is the **pipe**. It passes the value on its left as the first argument of
 the call on its right, so these two lines mean the same thing:
@@ -113,8 +113,8 @@ title |> String.downcase() |> String.replace(~r/[^a-z0-9]+/, "-")
 ```
 
 The second reads in the order that things happen. `~r/…/` is a regular
-expression. The `~` marks a **sigil**, Elixir's shorthand for writing certain
-kinds of value.
+expression, and the `~` marks a **sigil**, Elixir's shorthand for writing
+certain kinds of value.
 
 Now try it. `iex` is Elixir's interactive shell, and `-S mix` starts it with
 your project loaded:
@@ -133,10 +133,10 @@ iex> Slug.slugify("What's new?")
 "what-s-new-"
 ```
 
-An **alias** lets you write `Slug` for the full name. The second result is not good
-enough: the apostrophe left a hole, and the question mark left a tail.
+An **alias** lets you write `Slug` for the full name. The second result isn't
+good enough: the apostrophe left a hole, and the question mark left a tail.
 
-Keep this shell open as you work through the series. After you edit a file,
+Keep this shell open as you work through this lesson. After you edit a file,
 `recompile()` loads the new version.
 
 ## Write down what you wanted
@@ -169,9 +169,9 @@ $ mix test
 Result: 1/3 passed
 ```
 
-`assert` is worth a closer look. Many test libraries have a separate function for
-each kind of check, so that a failure can explain itself. Here you write an
-ordinary comparison, and the failure still shows both sides:
+`assert` is worth a closer look. Many test libraries need a separate function
+for each kind of check, so that a failure can explain itself. Here you write an
+ordinary comparison and still see both sides when it fails:
 
 ```text
 code:  assert Slug.slugify("What's new?") == "whats-new"
@@ -241,7 +241,7 @@ end
 ```
 
 The pipeline now reads as a list of decisions. This version also uses several
-parts of Elixir for the first time, so take them one at a time.
+parts of Elixir for the first time, so let's take them one at a time.
 
 ### Accents
 
@@ -249,32 +249,33 @@ parts of Elixir for the first time, so take them one at a time.
 line removes the marks (`\p{Mn}`) together with apostrophes, so "résumé" becomes
 "resume" and "What's" becomes "Whats".
 
-`:nfd` is an **atom**: a name that stands for itself. Elixir uses atoms where
-other languages use constants or enums. This one names a Unicode format.
+`:nfd` is an **atom**, a name that stands for itself. Elixir uses atoms where
+other languages use constants or enums, and this one names a Unicode format.
 
 ### Clauses
 
-`or_untitled` is defined twice. Each definition is a **clause** of the same
+`or_untitled` is defined twice, and each definition is a **clause** of the same
 function. Elixir tries them from top to bottom and runs the first one whose
-arguments match. The first clause matches only an empty string. The second matches
-anything, and names it `slug`.
+arguments match. Here the first clause matches only an empty string, while the
+second matches anything and names it `slug`.
 
 This is **pattern matching**: you describe the shape of the data, and Elixir picks
 the code that fits. It often does the work of an `if` statement.
 
 ### Guards
 
-A pattern can say "an empty string", but it cannot say "a string of 72 bytes or
-fewer". For that you add a **guard**, which is a condition after the word `when`:
+A pattern can say "an empty string", but it can't say "a string of 72 bytes or
+fewer". For that you add a **guard**, which is a condition after the word
+`when`:
 
 ```elixir excerpt=lib/elxrbb/board/slug.ex
 defp truncate(slug) when byte_size(slug) <= @max_length, do: slug
 ```
 
 This clause runs only if the argument matches the pattern **and** the guard is
-true. Otherwise Elixir moves on to the next clause. The next clause of `truncate`
-has no guard, so it handles every slug that is too long: it cuts the slug, then
-drops the partial word at the end.
+true. Otherwise Elixir moves on to the next one, which has no guard and so
+handles every slug that's too long. It cuts the slug, then drops the partial
+word at the end.
 
 You can try guards in `iex`. `fn … end` makes a function without a name, and it
 can have clauses too. You call it with a dot before the brackets:
@@ -296,44 +297,45 @@ iex> describe.(42)
 "not text"
 ```
 
-`is_binary` asks whether a value is a string. Elixir stores a string as a
-**binary**, which is a sequence of bytes, and that is where the name comes from.
-`_` matches anything and ignores it.
+`is_binary` asks whether a value is a string. The name comes from how Elixir
+stores one: as a **binary**, a sequence of bytes. `_` matches anything and
+ignores it.
 
-Look at what happened to `42`. `byte_size(42)` is an error, because a number has
-no bytes to count. In a guard, an error only means "this clause does not fit", so
-Elixir carried on to the next one.
+Look at what happened to `42`. A number has no bytes to count, so
+`byte_size(42)` is an error. In a guard, though, an error only means "this
+clause doesn't fit", so Elixir carried on to the next one.
 
 Guards run while Elixir is still choosing a clause, so they have to be quick and
-cannot change anything. Only a
-[fixed set of checks](https://hexdocs.pm/elixir/patterns-and-guards.html) is
-allowed: comparisons, arithmetic, `and`, `or`, `not`, and functions such as
-`is_binary` and `byte_size`. You cannot call `slugify` in a guard.
+can't change anything. Only a [fixed set of
+checks](https://hexdocs.pm/elixir/patterns-and-guards.html) is allowed:
+comparisons, arithmetic, `and`, `or`, `not`, and functions such as `is_binary`
+and `byte_size`. You can't call `slugify` in a guard.
 
 ### When no clause fits
 
-`slugify` has a guard too, `when is_binary(title)`, and no second clause to fall
-back on. So what happens if you pass it something that is not a string? Try `nil`,
-which is Elixir's word for "no value", like `null` in many other languages:
+`slugify` has a guard too, `when is_binary(title)`, but no second clause to fall
+back on. So what happens if you pass it something that isn't a string? Try
+`nil`, which is Elixir's word for "no value", like `null` in many other
+languages:
 
 ```elixir iex
 iex> ElxrBB.Board.Slug.slugify(nil)
 ** (FunctionClauseError) no function clause matching in ElxrBB.Board.Slug.slugify/1
 ```
 
-Elixir **raises** an error, which is its term for throwing an exception. The code
-that was running stops there unless something handles the error. This one,
+Elixir **raises** an error, which is its term for throwing an exception. The
+code that was running stops there unless something handles the error. This one,
 `FunctionClauseError`, means that Elixir tried every clause and none of them
-fitted. You will meet it often.
+fit. You'll meet it often.
 
 The `/1` is the function's **arity**: the number of arguments it takes. Elixir
 names functions this way, so `slugify/1` is "the `slugify` that takes one
 argument".
 
-The guard is there to make the mistake obvious. A topic with no title is a bug in
-whatever called `slugify`, and the error points at this function. Without the
-guard you would still get an error, but from somewhere inside `String.normalize`,
-which is harder to trace back.
+The guard is there to make the mistake obvious. A topic with no title is a bug
+in whatever called `slugify`, and the error points straight at this function.
+Without the guard you'd still get an error, but from somewhere inside
+`String.normalize`, where it's harder to trace.
 
 ### The other new words
 
@@ -341,13 +343,13 @@ which is harder to trace back.
   `@moduledoc` are attributes too, and hold the documentation.
 - `defp` defines a private function, which only its own module can call. `def`
   defines a public one.
-- `@spec` states the types that a function takes and returns. It is for readers
+- `@spec` states the types that a function takes and returns. It's for readers
   and tools; the compiler does its own checking whether or not you write one.
 
-## Examples that cannot go stale
+## Examples that can't go stale
 
 The `iex>` lines inside `@doc` are more than documentation. Tell the test file
-to run them, and cover the edges while you are there:
+to run them, and cover the edges while you're there:
 
 ```diff file=test/elxrbb/board/slug_test.exs
 @@ -1,6 +1,8 @@
@@ -387,9 +389,9 @@ $ mix test
 Result: 9 passed (3 doctests, 6 tests)
 ```
 
-`doctest` turned the three examples into three tests. An example that runs as a
-test is called a **doctest**. If someone changes the
-function and forgets the documentation, the build fails.
+`doctest` turned the three examples into three tests, and an example that runs
+this way is called a **doctest**. If someone changes the function and forgets
+the documentation, the build fails.
 
 ## One command before every commit
 
@@ -436,7 +438,7 @@ Result: 9 passed (3 doctests, 6 tests)
 
 It checks the formatting, compiles, and runs the tests. `--warnings-as-errors`
 matters because the compiler's warnings are about real mistakes: a call to a
-function that does not exist, or a comparison that can never be true.
+function that doesn't exist, or a comparison that can never be true.
 
 Then pin the versions in a `.tool-versions` file, which mise, asdf and the next
 step all read:
@@ -494,4 +496,4 @@ jobs:
 
 ---
 
-Next: [Lesson 2: The board as plain data](02-the-board-as-plain-data.md)
+Next: [Lesson 2, "The board as plain data"](02-the-board-as-plain-data.md).

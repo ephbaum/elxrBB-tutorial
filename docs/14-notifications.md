@@ -1,26 +1,26 @@
-# Lesson 13: Notifications
+# Lesson 14: Notifications
 
 Someone answers your question, and you find out only if you happen to look. In this
-lesson the forum tells you: with a number at the top of every page, and with an email
-if you are not around.
+lesson the forum tells you: with a number at the top of every page, and with an email if
+you aren't around.
 
 This is also a test of the design. A good foundation should let you add a feature
-without opening up the old ones. You will add this one without changing a line of
+without opening up the old ones, and you'll add this one without changing a line of
 `ElxrBB.Board`.
 
-Start in the project from [lesson 12](12-accounts-and-ownership.md).
+Start in the project from [lesson 13](13-writing-posts.md).
 
 ## Who wants to know?
 
-First decide what should happen, before you write any code:
+Decide what should happen before you write any code:
 
 - The author of a topic hears about every reply in it.
 - The author of a post hears about direct answers to it.
 - Nobody hears about the same post twice, or about their own posts.
 - If a post is deleted, its notification goes with it.
 - Reading the topic counts as having seen the replies.
-- An email is for people who are away. If you saw the reply on the page, you do not
-  need one. If ten replies come at once, one email is enough.
+- An email is for people who are away. If you saw the reply on the page, you don't need
+  one. If ten replies come at once, one email is enough.
 
 ## Remember who was told
 
@@ -72,12 +72,12 @@ defmodule ElxrBB.Notifications.Notification do
 end
 ```
 
-There is no text in it. Which words to use is up to the page or the email that shows
-it, and the post may be edited later.
+There's no text in it. Which words to use is up to the page or the email that shows it,
+and the post may be edited later.
 
 ## Listen to an event that already exists
 
-The board has announced `:reply_posted` since lesson 6. In lesson 11 you made a list
+The board has announced `:reply_posted` since lesson 6, and in lesson 11 you made a list
 of workers that must not miss an event. So this is all it takes to connect the two. Edit
 `lib/elxrbb/events.ex`:
 
@@ -113,9 +113,9 @@ defmodule ElxrBB.Notifications.ReplyWorker do
 end
 ```
 
-Why a job, when saving a few rows is quick? Because posting a reply should not get
-slower or break when something is added to it. If there is a mistake in the
-notifications, replies still work, and the jobs wait until you have fixed it.
+Why a job, when saving a few rows is quick? Because posting a reply shouldn't get slower
+or break when something is added to it. If there's a mistake in the notifications,
+replies still work, and the jobs wait until you've fixed it.
 
 Now the part that does the work. Create `lib/elxrbb/notifications.ex`:
 
@@ -261,24 +261,24 @@ end
 ### Twice is the same as once
 
 Lesson 11 promised that a job runs at least once, and warned that this can mean twice.
-Here is what to do about it. The unique index allows one notification for each person
-and post. `on_conflict: :nothing` tells PostgreSQL to skip a row that already exists
-instead of raising an error. An insert that says what to do about an existing row is
-often called an **upsert**.
+Here's what to do about it. The unique index allows one notification for each person and
+post. `on_conflict: :nothing` tells PostgreSQL to skip a row that already exists instead
+of raising an error. An insert that says what to do about an existing row is often
+called an **upsert**.
 
-`returning` then gives back only the rows that were really added. The email and the
-message to open pages depend on those. The second time the job runs, the list is
-empty, and nothing happens. That is what idempotent looks like in practice.
+`returning` then gives back only the rows that were really added, and the email and the
+message to open pages depend on those. The second time the job runs, the list is empty,
+and nothing happens. That's what idempotent looks like in practice.
 
 ### A channel for one person
 
-You have your own `Events` for things that happen on the board. This message is
-different. It is meant for one person, and nobody else should receive it. So it goes
-through `Phoenix.PubSub`, which has been running since lesson 9. The two work alike:
-you subscribe to a name, and get what is sent to that name, on every node.
+You have your own `Events` for things that happen on the board. This message is meant
+for one person, and nobody else should receive it, so it goes through `Phoenix.PubSub`,
+which has been running since lesson 9. The two work alike: you subscribe to a name, and
+get what's sent to that name, on every node.
 
 The message has no content. It says that something changed, and the page then asks the
-database. You have used that idea since lesson 9.
+database, as your pages have done since lesson 9.
 
 ## An email, but not yet
 
@@ -353,18 +353,17 @@ Two of Oban's options do most of the work:
 
 - `schedule_in` saves the job now and runs it later. You need no timer and no process
   that sleeps, and a restart in the meantime changes nothing.
-- `unique` with these `states` means: if a job for this person is still waiting, do not
-  save another. The states leave out `executing`, because a job that is already
-  writing its email could miss a reply that arrives at that moment.
+- `unique` with these `states` means: if a job for this person is still waiting, don't
+  save another. The states leave out `executing`, because a job that is already writing
+  its email could miss a reply that arrives at that moment.
 
-When the ten minutes are over, the job looks at what is true **then**. Someone who has
-read everything gets no email. Otherwise one email covers everything that is new,
-which is called a **digest**. That is why the job holds a user id and not a list of
-posts.
+When the ten minutes are over, the job looks at what's true **then**. Someone who has
+read everything gets no email. Otherwise one email covers everything that's new, which
+is called a **digest**. That's why the job holds a user id and not a list of posts.
 
-The receipt from the mail service comes first, and `mark_emailed` second. If the
-server stops in between, the same email is sent again. The other order could mean that
-it is never sent. For an email about a reply, twice is better than never.
+The receipt from the mail service comes first, and `mark_emailed` second. If the server
+stops in between, the same email is sent again. In the other order, it might never be
+sent. For an email about a reply, twice is better than never.
 
 ### Whose address?
 
@@ -424,8 +423,8 @@ Edit `lib/elxrbb/accounts/account.ex`:
    def normalize(nil), do: nil
 ```
 
-Anyone who gets an email that they did not ask for must be able to stop it. In many
-countries that is the law, and it is good manners everywhere.
+Anyone who gets an email that they didn't ask for must be able to stop it. In many
+countries that's the law, and it's good manners everywhere.
 
 Two workers send emails now, so the sender's address moves to a place that they share.
 Edit `config/config.exs`:
@@ -467,8 +466,8 @@ And `lib/elxrbb/accounts/sign_in_email.ex`:
      Open this page to sign in:
 ```
 
-The notifications have a queue of their own. If a mail service is slow, the numbers on
-the pages are still up to date.
+The notifications have a queue of their own, so if a mail service is slow, the numbers
+on the pages are still up to date.
 
 ## The number at the top
 
@@ -512,7 +511,7 @@ end
 ```
 
 This is the third `on_mount`, and they build on each other: who is this, who else is
-here, and what is new for them. Edit `lib/elxrbb_web/router.ex`:
+here, and what's new for them. Edit `lib/elxrbb_web/router.ex`:
 
 ```diff file=lib/elxrbb_web/router.ex
 @@ -17,7 +17,7 @@
@@ -769,7 +768,7 @@ Edit `lib/elxrbb_web/live/settings_live.ex`:
          To set a password, <.link href={~p"/sign-in"}>sign in again</.link>
 ```
 
-The hidden field is an old trick. A browser sends nothing at all for a box that is not
+The hidden field is an old trick. A browser sends nothing at all for a box that isn't
 ticked. With the hidden field it sends "false", and a ticked box sends "true" after it,
 which wins.
 
@@ -782,6 +781,29 @@ Add a line to the end of `priv/static/app.css`:
  .flash { border: 1px solid var(--line); padding: 0.5rem 0.75rem; }
 +.check input { width: auto; }
 ```
+
+## Try it
+
+```console run
+$ mix ecto.migrate
+```
+
+```console
+$ iex -S mix phx.server
+```
+
+1. Sign in as two people, one of them in a private window.
+2. Start a topic as the first, and then go to the settings page.
+3. Reply as the second. The number appears at the top of the settings page.
+
+Don't open the reply. Wait ten minutes, or tell Oban to run what is waiting now:
+
+```elixir example
+import Ecto.Query
+Oban.retry_all_jobs(from j in Oban.Job, where: j.state == "scheduled")
+```
+
+The email is at <http://localhost:4000/dev/mailbox>.
 
 ## Test it
 
@@ -1058,47 +1080,24 @@ $ mix check
 Result: 116 passed (3 doctests, 113 tests)
 ```
 
-## Try it
-
-```console run
-$ mix ecto.migrate
-```
-
-```console
-$ iex -S mix phx.server
-```
-
-1. Sign in as two people, one of them in a private window.
-2. Start a topic as the first, and then go to the settings page.
-3. Reply as the second. The number appears at the top of the settings page.
-
-Do not open the reply. Wait ten minutes, or tell Oban to run what is waiting now:
-
-```elixir example
-import Ecto.Query
-Oban.retry_all_jobs(from j in Oban.Job, where: j.state == "scheduled")
-```
-
-The email is at <http://localhost:4000/dev/mailbox>.
-
 ## What did you have to change?
 
-The board did not change, and neither did the way that posts are saved. You added one
-line to a list of workers, and one attribute to the pages. Everything else is new code
-in new files.
+The board didn't change, and neither did the way that posts are saved. The new worker is
+one line in a list. The other edits are where people see their notifications or choose
+which ones they get: the pages, the settings and the account.
 
-That is the reason to announce facts, such as "a reply was posted", and not
-instructions, such as "notify ada". The board does not know what its events are used
-for. A fact stays true when the next listener comes along with a different idea.
+That's why you announce facts, such as "a reply was posted", and not instructions, such
+as "notify ada". The board doesn't know what its events are used for, so a fact stays
+true when the next listener comes along with a different idea.
 
-There is a price. If you read `create_post`, you cannot see that it leads to an email.
-You have to know about the list in `Events`. That list is short, and in one place, for
-this reason.
+You do give something up. If you read `create_post`, you can't see that it leads to an
+email. You have to know about the list in `Events`, which is why that list is short and
+in one place.
 
 ## What is missing
 
-Everyone behaves well so far. A public forum will not be that lucky. In lesson 14 it
-gets moderators, who can remove what does not belong, and a record of what they did.
+Everyone has behaved well so far. A public forum won't be that lucky. In lesson 15 it
+gets moderators, who can remove what doesn't belong, and a record of what they did.
 
 ## What to take away
 
@@ -1112,11 +1111,11 @@ gets moderators, who can remove what does not belong, and a record of what they 
 
 1. Notify people who are mentioned with `@name` in a post. Which part finds the names,
    and what happens if a post is edited to add one?
-2. Let members follow a topic that they did not start, and stop following one that they
+2. Let members follow a topic that they didn't start, and stop following one that they
    did. What changes in `recipients`?
-3. A reply arrives while you are looking at its topic, and still counts as new. Would
-   you mark it as read at once? What if the window is hidden behind another?
+3. A reply arrives while you're looking at its topic, and still counts as new. Would you
+   mark it as read at once? What if the window is hidden behind another?
 
 ---
 
-Next: [Lesson 14, "Roles and moderation"](14-roles-and-moderation.md).
+Next: [Lesson 15, "Roles and moderation"](15-roles-and-moderation.md).

@@ -1,13 +1,12 @@
 # Lesson 11: Reliable events with Oban
 
-An event reaches every page that is open right now. That is all it promises. If the
+An event reaches every page that's open right now, and that's all it promises. If the
 server stops between saving a post and announcing it, nobody hears about it. If a
 listener is down, it misses the event for good.
 
-For a page that is fine, because the page reads the board again when it comes back.
-Other work gets no second look. In this lesson the forum tells a chat room about each
-new topic. The chat service may be down for an hour, and the message should still
-arrive.
+For a page that's fine, because the page reads the board again when it comes back. Other
+work gets no second look. In this lesson the forum tells a chat room about each new
+topic. The chat service may be down for an hour, and the message should still arrive.
 
 Start in the project from [lesson 10](10-postgresql-behind.md).
 
@@ -23,16 +22,16 @@ one. Think about how it would fail:
   twice.
 
 Lesson 10 had a rule for this: what must outlive a process belongs in the database. So
-write down the work itself. A **job** is a row in a table that says what has to be
-done. If you save it in the same transaction as the topic, there is no gap. Either
-both exist, or neither does.
+write down the work itself. A **job** is a row in a table that says what has to be done.
+If you save it in the same transaction as the topic, there's no gap, because either both
+exist or neither does.
 
 **[Oban](https://hexdocs.pm/oban)** is a library that keeps jobs in PostgreSQL, runs
 them, and tries again when one fails.
 
 ## Install it
 
-Edit `mix.exs`. **Req** is a library for sending web requests:
+Edit `mix.exs`. **Req** is an HTTP client:
 
 ```diff file=mix.exs
 @@ -52,6 +52,8 @@
@@ -85,9 +84,9 @@ Edit `config/config.exs`:
    url: [host: "localhost"],
 ```
 
-A **queue** is a line of jobs with a limit. `chat: 1` runs one at a time on each
-server. Work of another kind would get a queue of its own, so that a slow chat service
-cannot hold it up.
+A **queue** is a line of jobs with a limit. `chat: 1` runs one at a time on each server.
+Work of another kind would get a queue of its own, so that a slow chat service can't
+hold it up.
 
 The last two settings look after the table. The pruner deletes old jobs that are
 finished. The lifeline finds jobs that have been running for five minutes, which here
@@ -167,14 +166,14 @@ Edit `lib/elxrbb/events.ex`:
 
 `@workers` is the list of who must not miss what. A **worker** is a module that knows
 how to do one kind of job. Each worker gets a job of its own, so if one fails, the
-others are not repeated.
+others aren't repeated.
 
-The job holds ids and not records. It is stored as JSON, which knows nothing of your
-structs, and it may run hours later. By then a copied title could be out of date.
+The job holds ids and not records. It's stored as JSON, which knows nothing of your
+structs, and it may run hours later, when a copied title could be out of date.
 
 The board needs a bigger change. The event has to be ready while the transaction is
-still open, and every function must do the same steps in the same order. That is a
-good reason to write the order down once. Edit `lib/elxrbb/board.ex`:
+still open, and every function must do the same steps in the same order, which is a good
+reason to write the order down once. Edit `lib/elxrbb/board.ex`:
 
 ```diff file=lib/elxrbb/board.ex
 @@ -2,8 +2,8 @@
@@ -355,11 +354,11 @@ Read `change` near the end first. It takes a function, `fun`, that makes the cha
 4. Commit. From here on, nothing can be lost.
 5. Tell the open pages.
 
-If step 2 or 3 fails, the transaction undoes both. If the server stops between 4 and
-5, the pages miss an announcement, and the job is safe.
+If step 2 or 3 fails, the transaction undoes both. If the server stops between 4 and 5,
+the pages miss an announcement, but the job is safe.
 
-The functions above it only say what is different about them. A new kind of change
-cannot forget to announce itself, because `change` does it.
+The functions above it only say what's different about them. A new kind of change can't
+forget to announce itself, because `change` does it.
 
 ## Tell the chat room
 
@@ -436,28 +435,28 @@ What `perform` returns decides what happens to the job:
 | --- | --- | --- |
 | `:ok` | Done | The message was accepted |
 | `{:error, reason}` | Try again later | No connection, or the service is busy |
-| `{:cancel, reason}` | Stop, because trying again cannot help | The channel was removed |
+| `{:cancel, reason}` | Stop, because trying again can't help | The channel was removed |
 
-An exception counts as an error too. Do not rescue it. Oban writes it down with the
-job, and tries again.
+An exception counts as an error too. Don't rescue it, because Oban writes it down with
+the job and tries again.
 
-After each failure Oban waits about twice as long as before. This is called
+After each failure Oban waits about twice as long as before, which is called
 **backoff**. The first tries come within a minute, in case it was a short hiccup, and
-the last ones are hours apart. A service that is struggling is not flooded with
+the last ones are hours apart. That way a service that's struggling isn't flooded with
 requests.
 
 ### At least once
 
-A job can run twice. Suppose the chat service posts the message, and then the
-connection breaks before it can answer. The worker sees an error and tries again. No
-library can prevent that, because from here the two cases look the same: the message
-was posted, or it was not. You get to choose between "maybe never" and "maybe twice".
-Oban gives you the second, which is called **at least once**.
+A job can run twice. Suppose the chat service posts the message, and then the connection
+breaks before it can answer. The worker sees an error and tries again. No library can
+prevent that, because from here you can't tell whether the message was posted. You get
+to choose between "maybe never" and "maybe twice". Oban gives you the second, which is
+called **at least once**.
 
 So ask of every worker: what if this runs twice? For a chat message, a rare duplicate
 does no harm. For a job that changes the database, make it **idempotent**, which means
 that doing it twice has the same result as doing it once. "Set the status to sent" is
-idempotent. "Add one to the count" is not.
+idempotent. "Add one to the count" isn't.
 
 ### The address
 
@@ -625,9 +624,9 @@ defmodule ElxrBB.ChatRoomTest do
 end
 ```
 
-The second test is the reason for this lesson: a topic that was not saved leaves no
-job behind. In the test for failures, the same job survives a broken connection and a
-busy server, and succeeds the third time.
+The second test is why the job is saved inside the transaction: a topic that wasn't
+saved leaves no job behind. In the test for failures, the same job survives a broken
+connection and a busy server, and succeeds the third time.
 
 The tests that save for real now leave a job as well. Edit
 `test/elxrbb/board/concurrency_test.exs`:
@@ -657,8 +656,8 @@ Update your database:
 $ mix ecto.migrate
 ```
 
-You do not need a Slack account to see this work. Start the forum with an address
-where nobody answers:
+You don't need a Slack account to see this work. Start the forum with an address where
+nobody answers:
 
 ```console
 $ CHAT_URL=http://localhost:9999 iex -S mix phx.server
@@ -679,9 +678,9 @@ import Ecto.Query
 ElxrBB.Repo.all(from j in Oban.Job, select: {j.state, j.attempt, j.errors})
 ```
 
-It is `"retryable"`, and the error says `econnrefused`: the connection was refused. Now
-be cruel. Close the terminal window without stopping anything. Open a new one, start
-the forum in the same way, and give it a chat room. This one prints what it receives:
+It's `"retryable"`, and the error says `econnrefused`: the connection was refused. Now
+be cruel. Close the terminal window without stopping anything. Open a new one, start the
+forum in the same way, and give it a chat room. This one prints what it receives:
 
 ```elixir example
 chat = fn conn, _opts ->
@@ -693,7 +692,7 @@ end
 Bandit.start_link(plug: chat, port: 9999)
 ```
 
-Within a few minutes the message arrives. If you do not want to wait, tell Oban to try
+Within a few minutes the message arrives. If you don't want to wait, tell Oban to try
 the jobs that failed again now:
 
 ```elixir example
@@ -714,25 +713,26 @@ You now have two ways to react to something that happened:
 | | Events | Jobs |
 | --- | --- | --- |
 | Who gets it | Every process that listens now | One worker, on one server |
-| If nobody is there | It is gone | It waits |
-| If it fails | Nothing happens | It is tried again |
+| If nobody is there | It's gone | It waits |
+| If it fails | Nothing happens | It's tried again |
 | Speed | At once | Usually well under a second |
 | Use it for | Open pages, lists in memory | Email, other services, slow work |
 
-Do not make everything a job. An open page wants to know now or not at all, and a job
-to refresh a page that was closed an hour ago is wasted work.
+Don't make everything a job. An open page wants to know now or not at all, and a job to
+refresh a page that was closed an hour ago is wasted work.
 
 ## What is missing
 
 Everyone who can reach `iex` can post as anybody. The forum needs accounts, so that
-visitors can write for themselves, and only as themselves. That is lesson 12.
+visitors can write for themselves, and only as themselves. Lesson 12 lets them sign in,
+and lesson 13 lets them write.
 
 ## What to take away
 
 - If work must not be lost, save it in the same transaction as the change that causes
   it.
 - Put ids in a job, and look up the records when it runs.
-- Return an error if trying again may help, and cancel if it cannot.
+- Return an error if trying again may help, and cancel if it can't.
 - A job runs at least once. Decide what happens if it runs twice.
 - Use events for who is listening now, and jobs for what must happen.
 
@@ -748,4 +748,4 @@ visitors can write for themselves, and only as themselves. That is lesson 12.
 
 ---
 
-Next: [Lesson 12, "Accounts and ownership"](12-accounts-and-ownership.md).
+Next: [Lesson 12, "Accounts and signing in"](12-accounts-and-signing-in.md).
