@@ -14,16 +14,16 @@ Start in the project from [lesson 7](07-presence.md).
 | | Posts | Views |
 | --- | --- | --- |
 | Changes | When someone writes | Every time anyone looks |
-| If it is wrong | People see "3 posts" above four posts | Nobody can tell |
+| If it's wrong | People see "3 posts" above four posts | Nobody can tell |
 | So it should be | Always right | Cheap |
 
-A number that anyone can check has to be exact. A number that nobody can check may
-be a few seconds late, and may even lose a little when something crashes.
+A number that anyone can check has to be exact. A number that nobody can check may be a
+few seconds late, and may even lose a little when something crashes.
 
-It is tempting to treat both in the same way because both are "counters". If you put
-the number of posts in the cheap one, a crash would one day leave a topic that
-claims to have no posts. If you put the views in the exact one, every reader would
-have to wait in line for the board server.
+It's tempting to treat both in the same way because both are "counters". But if you put
+the number of posts in the cheap one, a crash would one day leave a topic that claims to
+have no posts. And if you put the views in the exact one, every reader would have to
+wait in line for the board server.
 
 ## Posts: count with the change
 
@@ -135,31 +135,30 @@ Now edit `lib/elxrbb/board.ex`:
    defp fetch_live_post(board, id) do
 ```
 
-The new post and the new count are part of one change. The store saves them in one
-step, and a crash can lose both or neither. They cannot disagree.
+The new post and the new count are part of one change. The store saves them in one step,
+so a crash loses both or neither, and they can't disagree.
 
-There is one more function here, `add_views`. It takes a whole batch: a map such as
-`%{12 => 340, 15 => 8}`, which means 340 more views for topic 12 and 8 more for
-topic 15.
+There's one more function here, `add_views`. It takes a whole batch: a map such as `%{12
+=> 340, 15 => 8}`, which means 340 more views for topic 12 and 8 more for topic 15.
 
 ## Views: count now, save later
 
-A thousand people open the same topic. You would like to write to the board once.
-The way to do that is to add the views up somewhere cheap, and save the total every
-few seconds.
+A thousand people open the same topic, and you'd like to write to the board once. The
+way to do that is to add the views up somewhere cheap, and save the total every few
+seconds.
 
-ETS can add to a number in a single step. **`:ets.update_counter`** reads the
-number, adds to it and stores the result, and nothing can come in between. That
-property is called **atomic**. Compare it with doing it yourself:
+ETS can add to a number in a single step. **`:ets.update_counter`** reads the number,
+adds to it and stores the result, and nothing can come in between. That property is
+called **atomic**. Compare it with doing it yourself:
 
 1. Read the number: 41.
 2. Someone else reads it too: 41.
 3. You write 42.
 4. They write 42.
 
-Two views, and the number went up by one. It is the problem from the end of lesson 2
-again. In lesson 3 you solved it by sending everything through one process. Here you
-do not need to, because ETS does the one thing that you want in a single step.
+Two views, and the number went up by one. It's the race condition from the end of lesson
+2 again. In lesson 3 you solved it by sending everything through one process. You don't
+need to here, because ETS does the one thing that you want in a single step.
 
 Create `lib/elxrbb/board/views.ex`:
 
@@ -265,12 +264,12 @@ Take it one part at a time.
 waits for nobody. `{topic_id, 0}` is the row to start from if there is none yet.
 `write_concurrency: true` tunes the table for many writers.
 
-`add` also does something that lesson 4 warned you about: it **rescues** an error.
-`rescue` catches an exception, and here it ignores it. The rule was to let a process
-crash when it meets something that you did not expect. But this case is expected. If
-the counting process is restarting, the table is missing for a moment. The process
-that would crash is not the one with the problem. It is some visitor's page, and a
-view is not worth a broken page.
+`add` also does something that lesson 4 warned you about: it **rescues** an error, which
+means that it catches an exception, and here it ignores it. The rule was to let a
+process crash when it meets something that you didn't expect. This case is expected.
+While the counting process restarts, the table is missing for a moment, and the process
+that would crash isn't the one with the problem. It's some visitor's page, and a view
+isn't worth a broken page.
 
 Keep a `rescue` as narrow as this one. It covers one line, names one kind of error,
 and a comment says when it happens.
@@ -282,25 +281,25 @@ handles it in `handle_info`, and then schedules the next one. This is the usual 
 to do something every few seconds.
 
 `save` has to empty the table while others are still adding to it. Reading a row and
-then deleting it would lose any view that arrived between the two. `:ets.take` does
+then deleting it would lose any view that arrived between the two, so `:ets.take` does
 both in one step.
 
 ### Stopping politely
 
-When you deploy a new version, the old one is asked to stop. The last few seconds of
-views would be lost each time. **`terminate`** is a callback that runs as a GenServer
+When you deploy a new version, the old one is asked to stop, and each time you'd lose
+the last few seconds of views. **`terminate`** is a callback that runs as a GenServer
 stops, so it can save them.
 
 A supervisor stops a child by sending it an **exit signal**, and by default a process
 that gets one ends at once. `Process.flag(:trap_exit, true)` asks for the signal to
-arrive as a message instead. GenServer then calls `terminate` before it ends.
+arrive as a message instead, so that GenServer can call `terminate` before it ends.
 
 A supervisor stops its children from the last to the first. `Views` comes after the
 server in the list, so the server is still there to receive the final batch.
 
-Never rely on `terminate` for anything important. It does not run when a process is
-killed or when the machine loses power. It is right for this, because the worst that
-can happen is that ten seconds of views are missing.
+Never rely on `terminate` for anything important, because it doesn't run when a process
+is killed or when the machine loses power. It's right for this, where the worst that can
+happen is that ten seconds of views are missing.
 
 ## Connect them
 
@@ -367,7 +366,7 @@ And start the new process, in `lib/elxrbb/application.ex`:
      Supervisor.start_link(children, strategy: :rest_for_one, name: ElxrBB.Supervisor)
 ```
 
-## Use it
+## Try it
 
 Restart `iex -S mix`:
 
@@ -469,10 +468,10 @@ defmodule ElxrBB.Board.ViewsTest do
 end
 ```
 
-The second test is the one to look at. It adds 20,000 views while another process
-keeps emptying the table. Change `:ets.take` to a lookup followed by a delete, and
-it can fail, though perhaps not every time. Mistakes in timing are like that, which
-is why it is better to use one step than to test two steps well.
+The second test is the one to look at. It adds 20,000 views while another process keeps
+emptying the table. Change `:ets.take` to a lookup followed by a delete, and it can
+fail, though perhaps not every time. Race conditions are like that, which is why it's
+better to use one step than to test two steps well.
 
 Then edit `test/elxrbb/board_test.exs`:
 
@@ -507,7 +506,7 @@ Then edit `test/elxrbb/board_test.exs`:
  end
 ```
 
-This test does not check one particular change. It makes a series of them, and then
+This test doesn't check one particular change. It makes a series of them, and then
 checks something that must be true whatever happened.
 
 ```console run
@@ -530,15 +529,14 @@ ElxrBB.Supervisor
 └── Views       views that have not been saved yet
 ```
 
-Each process is there for a reason that you can name: to put changes in order, to
-own a table, or to do something at its own pace. Everything else is plain functions.
-If you cannot say why something needs to be a process, it should probably be a
-module.
+Each process is there for a reason that you can name: to put changes in order, to own a
+table, or to do something at its own pace. Everything else is plain functions. If you
+can't say why something needs to be a process, it should probably be a module.
 
-Two things are missing. Nobody can see the forum, and it forgets everything when it
-stops. The next part deals with both. Phoenix comes first, and you will find that a
-page in Phoenix is a process that subscribes to events, enters a place, and handles
-messages. You have already written all of those.
+Two things are missing: nobody can see the forum, and it forgets everything when it
+stops. The next part deals with both. Phoenix comes first, and you'll find that a page
+in Phoenix is a process that subscribes to events, enters a place, and handles messages.
+You've already written all of those.
 
 ## What to take away
 

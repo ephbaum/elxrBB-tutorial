@@ -1,29 +1,32 @@
-# Lesson 12: Accounts and ownership
+# Lesson 12: Accounts and signing in
 
-Until now, only someone with `iex` could post, and they could post as anybody. In this
-lesson people sign in, and write for themselves.
+Until now, only someone with `iex` could post, and they could post as anybody. Before
+visitors can write for themselves, the forum has to know who they are. In this lesson
+people get accounts and sign in. In the next one they write.
 
-Since lesson 5, the board has refused to let one user change another's post. But it
-has always believed what it was told about who was asking. Now you find out who that
-really is.
+Since lesson 5, the board has refused to let one user change another's post, but it has
+always believed what it was told about who was asking. Now you find out who that really
+is.
+
+There's a good deal to build before the first sign-in: accounts and tokens, then an
+email, then three pages. You can try it all in the browser once the pages are done.
 
 Start in the project from [lesson 11](11-reliable-events-with-oban.md).
 
 ## The plan
 
-A person types their email address, and you send them a link. Whoever opens the link
-can read mail at that address, so they are signed in. If they are new, they choose a
-username first.
+A person types their email address, and you send them a link. Whoever opens the link can
+read mail at that address, so they're signed in. If they're new, they choose a username
+first.
 
-This has some advantages over passwords. There is nothing to remember, to forget or to
-leak. Signing up and signing in are the same step. And everyone's address is known to
-work. The price is a short wait for an email, so members who prefer a password can add
-one.
+This beats passwords in a few ways. There's nothing to remember, forget or leak, signing
+up and signing in are the same step, and you know that every address works. The cost is
+waiting for an email, so members who'd rather have a password can add one.
 
 Phoenix has a generator for accounts, `mix phx.gen.auth`. It writes about 1,500 lines,
-and as many again for the tests. You will write a smaller version with the same ideas,
-so that you know what the generated code is for when you meet it. The end of the
-lesson compares the two.
+and as many again for the tests. You'll write a smaller version with the same ideas, so
+that you know what the generated code is for when you meet it. The end of the lesson
+compares the two.
 
 ## Install what you need
 
@@ -50,8 +53,8 @@ Edit `mix.exs`:
 $ mix deps.get
 ```
 
-If the compiler warns about code inside `pbkdf2_elixir`, you can ignore that. It is
-the library's business and not yours.
+If the compiler warns about code inside `pbkdf2_elixir`, you can ignore that. It's the
+library's business and not yours.
 
 Edit `config/config.exs`:
 
@@ -87,10 +90,10 @@ Edit `config/config.exs`:
  import_config "#{config_env()}.exs"
 ```
 
-The local adapter sends no email anywhere. It keeps each one in memory, and gives you
-a page to read them. A real mail service comes in lesson 16. `cron` starts a job at
-fixed times, and you will write that job below. `rounds` makes the library slower than
-it is by default, for a reason that you will see soon.
+The local adapter sends no email anywhere. It keeps each one in memory, and gives you a
+page to read them. A real mail service comes in lesson 18. `cron` starts a job at fixed
+times, and you'll write that job below. `rounds` makes the library slower than its
+default, for a reason that you'll see soon.
 
 Create `lib/elxrbb/mailer.ex`:
 
@@ -139,10 +142,10 @@ defmodule ElxrBB.Repo.Migrations.CreateAccounts do
 end
 ```
 
-Why not add an email address to the table `users`? A user is public. Pages load users
-to show names, and events carry them to every node. If the address were a field there,
-sooner or later it would end up somewhere that it should not be. The **account** is a
-separate record, and only the code for signing in ever loads it.
+Why not add an email address to the table `users`? Because a user is public. Pages load
+users to show names, and events carry them to every node. If the address were a field
+there, sooner or later it would end up somewhere that it shouldn't be. The **account**
+is a separate record, and only the code for signing in ever loads it.
 
 Create `lib/elxrbb/accounts/account.ex`:
 
@@ -211,33 +214,32 @@ defmodule ElxrBB.Accounts.Account do
 end
 ```
 
-`virtual: true` marks a field that exists in the struct but not in the table. The
-password is there only for as long as it takes to check it. `redact: true` hides a
-field when a struct is printed, for example in a log.
+`virtual: true` marks a field that exists in the struct but not in the table, so the
+password is there only for as long as it takes to check it. `redact: true` hides a field
+when a struct is printed, for example in a log.
 
 ### Passwords
 
-Never store a password. Store its **hash**, which is the result of a function that is
+Never store a password. Store its **hash**, which is the result of a function that's
 easy to run forwards and practically impossible to run backwards. To check a password,
 hash what the person typed and compare.
 
 An attacker who steals the hashes can still guess, by hashing millions of likely
 passwords. Two things work against that. Each hash includes some random data, the
 **salt**, so that the same password looks different for every member. And the function
-is slow on purpose. Half a second does not bother someone who signs in, but it
-ruins the day of someone who wants to try a billion. How slow it should be changes as
-computers get faster, so look it up. The 220,000 rounds in the configuration are the
-advice of OWASP, a group that collects good practice for safe websites, at the end of
-2026.
+is slow on purpose. Half a second doesn't bother someone who signs in, but it ruins the
+day of someone who wants to try a billion. How slow it should be changes as computers
+get faster, so look it up. The 220,000 rounds in the configuration are what OWASP, a
+group that collects good practice for safe websites, advised at the end of 2026.
 
-That is also why the only rule here is a minimum length. Rules such as "one digit and
-one symbol" mostly produce `Password1!`.
+That's also why the only rule here is a minimum length. Rules such as "one digit and one
+symbol" mostly produce `Password1!`.
 
 ## Tokens
 
 A **token** is a long random value that proves something about whoever has it. You need
-two kinds. A sign-in link has one in its address, and every browser that is signed in
-has one in its cookie. Create `lib/elxrbb/accounts/token.ex`:
+two kinds: a sign-in link has one in its address, and every browser that's signed in has
+one in its cookie. Create `lib/elxrbb/accounts/token.ex`:
 
 ```elixir file=lib/elxrbb/accounts/token.ex
 defmodule ElxrBB.Accounts.Token do
@@ -261,8 +263,8 @@ end
 ```
 
 If someone could read the database, tokens stored there would let them sign in as
-anyone. So here too, the database gets only the hash. A fast function is fine this
-time. Nobody can guess 32 random bytes, however quickly they try.
+anyone, so here too the database gets only the hash. This time a fast function is fine,
+because nobody can guess 32 random bytes, however quickly they try.
 
 Create `lib/elxrbb/accounts/link.ex`:
 
@@ -300,9 +302,9 @@ defmodule ElxrBB.Accounts.Session do
 end
 ```
 
-A **session** is one browser in which someone is signed in. Because it is a row in a
-table, you can end it by deleting the row. If the cookie simply said "this is ada",
-you could never take that back.
+A **session** is one browser in which someone is signed in. Because it's a row in a
+table, you can end it by deleting the row. If the cookie simply said "this is ada", you
+could never take that back.
 
 ## Accounts
 
@@ -501,16 +503,16 @@ Some of this looks strange until you think about who might misuse it:
 
 - **`request_link` always gives the same answer.** If it said "no such member", anyone
   could check which of their colleagues use the forum.
-- **`check_link` does not use up the link, and `sign_in_with_link` does.** Some mail
-  programs open every link in a message to look for danger. The person would then
+- **`check_link` doesn't use up the link, but `sign_in_with_link` does.** Some mail
+  programs open every link in a message to look for danger, and the person would then
   arrive at a link that had already been used.
 - **`sign_in_with_link` deletes the link and reads it in one step.** Reading first and
-  deleting second would let two clicks at the same moment both succeed. You know that
-  mistake by now.
-- **`sign_in_with_password` does the slow work even if there is no account.** Otherwise
-  a quick "no" would mean that the address is unknown.
-- **`set_password` needs a recent sign-in.** Someone who finds an open laptop should
-  not be able to take over the account. It also ends all other sessions and cancels the
+  deleting second would be a race condition, and two clicks at the same moment could
+  both succeed.
+- **`sign_in_with_password` does the slow work even if there's no account.** Otherwise a
+  quick "no" would mean that the address is unknown.
+- **`set_password` needs a recent sign-in.** Someone who finds an open laptop shouldn't
+  be able to take over the account. It also ends all other sessions and cancels the
   links that are still open, in case the member is setting a password because somebody
   else got in.
 
@@ -544,7 +546,7 @@ too, without knowing what it is. Edit `lib/elxrbb/board.ex`:
      end)
 ```
 
-`\\` gives an argument a default value. Everything that called `create_user` with one
+The new argument has a default value, so everything that called `create_user` with one
 argument still works.
 
 ## Send the link
@@ -597,12 +599,12 @@ This is a second worker for Oban, with other needs than the first:
 - **The job makes the token.** If you made it earlier and put it in the job, it would
   sit in the jobs table as plain text, and all that care with hashes would be for
   nothing.
-- **It gives up early.** A chat message is still useful after nine hours, but a
-  sign-in link is not.
-- **It is unique.** Oban does not save a second job for the same address within a
-  minute. Without that, anyone could use your form to fill a stranger's mailbox.
+- **It gives up early.** A chat message is still useful after nine hours, but a sign-in
+  link isn't.
+- **It's unique.** Oban doesn't save a second job for the same address within a minute.
+  Without that, anyone could use your form to fill a stranger's mailbox.
 
-It is not in the `@workers` list from lesson 11, because nothing has happened on the
+It isn't in the `@workers` list from lesson 11, because nothing has happened on the
 board. `request_link` saves the job itself.
 
 Create `lib/elxrbb/accounts/cleanup.ex`, which runs once a day:
@@ -623,7 +625,7 @@ With two servers, Oban makes sure that only one of them starts it.
 ## Not too often
 
 A program can try thousands of passwords while a person tries three. The slow hash
-helps, but it is better to count, and to stop answering. That is a **rate limit**. Create
+helps, but it's better to count, and to stop answering. That's a **rate limit**. Create
 `lib/elxrbb/rate_limit.ex`:
 
 ```elixir file=lib/elxrbb/rate_limit.ex
@@ -679,9 +681,13 @@ defmodule ElxrBB.RateLimit do
 end
 ```
 
-This is the ETS counter from lesson 8, with the time as part of the key. Two servers
-would each count for themselves, so together they allow twice as much. That still stops
-a program that guesses.
+This is the ETS counter from lesson 8, with the time as part of the key. `cleanup`
+passes `:ets.select_delete` a **match specification**, which describes rows the way a
+pattern does: here, those whose window ended before now. ETS then deletes them itself,
+without copying any into your process.
+
+Two servers would each count for themselves, so together they allow twice as much. That
+still stops a program that guesses.
 
 Edit `lib/elxrbb/application.ex`:
 
@@ -708,7 +714,6 @@ defmodule ElxrBBWeb.Limits do
   """
 
   alias ElxrBB.Accounts.Account
-  alias ElxrBB.Board.User
   alias ElxrBB.RateLimit
 
   @quarter 15 * 60
@@ -720,10 +725,6 @@ defmodule ElxrBBWeb.Limits do
   @doc "Before a password is checked."
   @spec password(term(), term()) :: :ok | :error
   def password(ip, email), do: both({:password, ip}, 30, {:password, name(email)}, 5)
-
-  @doc "Before a member writes something."
-  @spec write(User.t()) :: :ok | :error
-  def write(user), do: RateLimit.hit({:write, user.id}, 10, 60)
 
   defp both(key1, limit1, key2, limit2) do
     with :ok <- RateLimit.hit(key1, limit1, @quarter), do: RateLimit.hit(key2, limit2, @quarter)
@@ -739,8 +740,8 @@ end
 ```
 
 Attempts are counted twice, because there are two ways to guess: many passwords for one
-account, or one common password for many accounts. The first is stopped by the email
-address, and the second by the address on the internet.
+account, or one common password for many accounts. Counting per email address stops the
+first, and counting per IP address stops the second.
 
 A limit can also be turned against people. If five wrong passwords closed an account,
 anyone could lock you out. Here they only close the way in through a password, and the
@@ -824,18 +825,18 @@ end
 ```
 
 You used `on_mount` in lesson 9 to count who is online. Here it answers the question
-that comes before all others: who is this? Every page gets `@current_account`, and
-`nil` means a visitor.
+that comes before all others: who is this? Every page gets `@current_account`, and `nil`
+means a visitor.
 
 The last two functions deal with pages that are already open. When you sign out, your
-other tabs still have a process on the server that believes you are signed in.
-LiveView closes them for you if the cookie has a `live_socket_id` and you broadcast
-"disconnect" to it. The browser connects again, and this time it is a visitor.
+other tabs still have a process on the server that believes you're signed in. LiveView
+closes them for you if the cookie has a `live_socket_id` and you broadcast "disconnect"
+to it. The browser connects again, and this time it's a visitor.
 
-A LiveView cannot set a cookie, because its connection is a WebSocket. Only the answer
-to an ordinary request can. For that there are **controllers**, the older and simpler
-way to handle a request in Phoenix: a function that takes a `conn` and returns one.
-Create `lib/elxrbb_web/session_controller.ex`:
+A LiveView can't set a cookie, because its connection is a WebSocket and only the answer
+to an ordinary request can carry one. For that there are **controllers**, the older and
+simpler way to handle a request in Phoenix: a function that takes a `conn` and returns
+one. Create `lib/elxrbb_web/session_controller.ex`:
 
 ```elixir file=lib/elxrbb_web/session_controller.ex
 defmodule ElxrBBWeb.SessionController do
@@ -885,9 +886,9 @@ defmodule ElxrBBWeb.SessionController do
 end
 ```
 
-`put_flash` sets a **flash**, a message that shows once on the next page. The clauses
-of `create` check the type of what they receive. Someone can send `email[]=x`, which
-arrives as a list, and that should not be a crash.
+`put_flash` sets a **flash**, a message that shows once on the next page. The clauses of
+`create` check the type of what they receive, because someone can send `email[]=x`,
+which arrives as a list, and that shouldn't be a crash.
 
 Edit `lib/elxrbb_web.ex`:
 
@@ -956,14 +957,14 @@ Edit `lib/elxrbb_web/router.ex`:
  end
 ```
 
-The order in `on_mount` matters, because `Online` wants to know who came in. Pages
-that need a member are in a `live_session` of their own. `Mix.env()` is checked when
-the code is compiled, so the mailbox does not exist on a real server.
+The order in `on_mount` matters, because `Online` wants to know who came in. Pages that
+need a member are in a `live_session` of their own. `Mix.env()` is checked when the code
+is compiled, so the mailbox doesn't exist on a real server.
 
 `protect_from_forgery` has been in the pipeline since lesson 9, and now it earns its
-place. Without it, another website could contain a hidden form that posts to yours,
-and the visitor's browser would send your cookie along. Phoenix puts a secret value
-into each of its own forms, and refuses a request without it.
+place. It stops **cross-site request forgery** (CSRF), where another website hides a
+form that posts to yours and the visitor's browser sends your cookie along. Phoenix puts
+a secret value into each of its own forms, and refuses a request without it.
 
 Edit `lib/elxrbb_web/endpoint.ex`:
 
@@ -1011,13 +1012,13 @@ Edit `lib/elxrbb_web/endpoint.ex`:
 ```
 
 - `secure` tells the browser to send the cookie only over HTTPS, so that nobody on the
-  same network can read it. Your own computer has no HTTPS, so it is only for the real
+  same network can read it. Your own computer has no HTTPS, so it's only for the real
   server.
-- `:peer_data` tells a page where its visitor comes from, for the limits.
-- `max_age` keeps the cookie when the browser closes. It is as long as a session lasts.
-- `Plug.Parsers` reads the contents of a form that is sent in the ordinary way.
-- `log_level` keeps sign-in links out of the log, where they would be readable for
-  everyone who looks after the server.
+- `:peer_data` tells a page its visitor's IP address, for the limits.
+- `max_age` keeps the cookie when the browser closes. It's as long as a session lasts.
+- `Plug.Parsers` reads the contents of an ordinary form POST.
+- `log_level` keeps sign-in links out of the log, where everyone who looks after the
+  server could read them.
 
 And `lib/elxrbb_web/online.ex`, so that members count as themselves:
 
@@ -1058,8 +1059,8 @@ And `lib/elxrbb_web/online.ex`, so that members count as themselves:
         when change in [:join, :leave] do
 ```
 
-Lesson 7 prepared for this. A member with three tabs open is one person online, and
-not three.
+Lesson 7 prepared for this. A member with three tabs open is one person online, and not
+three.
 
 ## Forms
 
@@ -1113,11 +1114,10 @@ buttons that have `data-confirm`.
 Edit `lib/elxrbb_web/components/components.ex`:
 
 ```diff file=lib/elxrbb_web/components/components.ex
-@@ -14,8 +14,55 @@
+@@ -14,6 +14,48 @@
      """
    end
  
--  @doc "Shows threads as nested lists. Each thread shows its replies with this same function."
 +  @doc "A text field with its label, and with what is wrong with it."
 +  attr :field, Phoenix.HTML.FormField, required: true
 +  attr :label, :string, required: true
@@ -1160,53 +1160,15 @@ Edit `lib/elxrbb_web/components/components.ex`:
 +    end)
 +  end
 +
-+  @doc """
-+  Shows threads as nested lists. Each thread shows its replies with this same function.
-+
-+  A member gets buttons to reply, and to change their own posts.
-+  """
+   @doc "Shows threads as nested lists. Each thread shows its replies with this same function."
    attr :threads, :list, required: true
-+  attr :user_id, :integer, default: nil, doc: "The member who is looking, if any"
  
-   def threads(assigns) do
-     ~H"""
-@@ -30,9 +77,29 @@
-               <span :if={post.edited_at}>(edited)</span>
-             </p>
-             <p class="body">{post.body}</p>
-+            <p :if={@user_id} class="actions">
-+              <button
-+                phx-click="reply"
-+                phx-value-id={post.id}
-+                aria-label={"Reply to #{post.user.username}"}
-+              >
-+                Reply
-+              </button>
-+              <button :if={post.user_id == @user_id} phx-click="edit" phx-value-id={post.id}>
-+                Edit
-+              </button>
-+              <button
-+                :if={post.user_id == @user_id}
-+                phx-click="delete"
-+                phx-value-id={post.id}
-+                data-confirm="Delete this post?"
-+              >
-+                Delete
-+              </button>
-+            </p>
-           </div>
-         </article>
--        <.threads threads={replies} />
-+        <.threads threads={replies} user_id={@user_id} />
-       </li>
-     </ol>
-     """
 ```
 
-`input` belongs to everyone who cannot see that a field has turned red. The `label` is
-tied to the field, `aria-invalid` says that something is wrong with it, and
-`aria-describedby` points to the words that say what. "Reply" alone means little to
-someone who hears twenty of them, so its `aria-label` says to whom.
+`input` is written with everyone in mind who can't see that a field has turned red. The
+`label` is tied to the field, `aria-invalid` says that something is wrong with it, and
+`aria-describedby` points to the words that say what. The text area is for the next
+lesson, where people write.
 
 Create `lib/elxrbb_web/live/sign_in_live.ex`:
 
@@ -1279,7 +1241,7 @@ end
 
 `to_form` turns a map or a changeset into something that `<.form>` can show.
 `phx-submit` sends the form to the page's process as an event, which arrives in
-`handle_event`. The password form has an `action` instead. It goes to the controller,
+`handle_event`. The password form has an `action` instead, and goes to the controller,
 because it ends with a cookie.
 
 Create `lib/elxrbb_web/live/link_live.ex`, for the page behind the link:
@@ -1363,10 +1325,9 @@ defmodule ElxrBBWeb.LinkLive do
 end
 ```
 
-A new member needs both ways. The first form goes to the page's process, which can
-show at once that a name is taken. When that has worked, `phx-trigger-action` makes
-the browser submit the second form in the ordinary way, and the controller sets the
-cookie.
+A new member needs both ways. The first form goes to the page's process, which can show
+at once that a name is taken. When that has worked, `phx-trigger-action` makes the
+browser submit the second form as an ordinary POST, and the controller sets the cookie.
 
 Create `lib/elxrbb_web/live/settings_live.ex`:
 
@@ -1433,9 +1394,10 @@ defmodule ElxrBBWeb.SettingsLive do
 end
 ```
 
-## Write
+## On every page
 
-Edit `lib/elxrbb_web/live/forums_live.ex`:
+The pages from earlier lessons have to pass the flash and the account to the layout.
+It's one line in each. Edit `lib/elxrbb_web/live/forums_live.ex`:
 
 ```diff file=lib/elxrbb_web/live/forums_live.ex
 @@ -22,7 +22,7 @@
@@ -1449,69 +1411,10 @@ Edit `lib/elxrbb_web/live/forums_live.ex`:
        <ul class="cards">
 ```
 
-Edit `lib/elxrbb_web/live/forum_live.ex`:
+`lib/elxrbb_web/live/forum_live.ex`:
 
 ```diff file=lib/elxrbb_web/live/forum_live.ex
-@@ -4,7 +4,7 @@
-   use ElxrBBWeb, :live_view
- 
-   alias ElxrBB.{Board, Events}
--  alias ElxrBBWeb.{NotFoundError, Param}
-+  alias ElxrBBWeb.{Limits, NotFoundError, Param}
- 
-   @impl true
-   def mount(%{"id" => param}, _session, socket) do
-@@ -12,14 +12,47 @@
-     if connected?(socket), do: Events.subscribe(:board, {:forum, id})
- 
-     case Board.fetch_forum(id) do
--      {:ok, forum} -> {:ok, socket |> assign(forum: forum, page_title: forum.name) |> load()}
--      {:error, _reason} -> raise NotFoundError
-+      {:ok, forum} ->
-+        {:ok, socket |> assign(forum: forum, page_title: forum.name) |> start_form() |> load()}
-+
-+      {:error, _reason} ->
-+        raise NotFoundError
-     end
-   end
- 
-   @impl true
-   def handle_info({:event, _event}, socket), do: {:noreply, load(socket)}
- 
-+  # A page without a form can still send events. This is the check that counts.
-+  @impl true
-+  def handle_event(_event, _params, %{assigns: %{current_account: nil}} = socket) do
-+    {:noreply, socket}
-+  end
-+
-+  # Keeps what was typed, so that nothing is lost if the connection drops.
-+  def handle_event("typing", %{"topic" => params}, socket) do
-+    {:noreply, assign(socket, form: to_form(params, as: "topic"))}
-+  end
-+
-+  def handle_event("create", %{"topic" => params}, socket) do
-+    %{forum: forum, current_account: account} = socket.assigns
-+
-+    socket = assign(socket, form: to_form(params, as: "topic"))
-+
-+    with :ok <- Limits.write(account.user),
-+         {:ok, topic} <- Board.create_topic(forum.id, account.user_id, params) do
-+      {:noreply, push_navigate(socket, to: ~p"/topics/#{topic}")}
-+    else
-+      :error ->
-+        {:noreply, put_flash(socket, :error, "Not so fast. Wait a minute.")}
-+
-+      {:error, %Ecto.Changeset{errors: errors}} ->
-+        {:noreply, assign(socket, form: to_form(params, as: "topic", errors: errors))}
-+    end
-+  end
-+
-+  defp start_form(socket), do: assign(socket, form: to_form(%{}, as: "topic"))
-+
-   defp load(socket) do
-     assign(socket, topics: Board.list_topics(socket.assigns.forum.id))
-   end
-@@ -27,7 +60,7 @@
+@@ -27,7 +27,7 @@
    @impl true
    def render(assigns) do
      ~H"""
@@ -1520,139 +1423,12 @@ Edit `lib/elxrbb_web/live/forum_live.ex`:
        <h1>{@forum.name}</h1>
        <p :if={@forum.description}>{@forum.description}</p>
        <p :if={@topics == []}>There are no topics yet.</p>
-@@ -42,6 +75,22 @@
-           </p>
-         </li>
-       </ul>
-+
-+      <section aria-labelledby="new-topic">
-+        <h2 id="new-topic">Start a topic</h2>
-+        <p :if={!@current_account}><.link navigate={~p"/sign-in"}>Sign in</.link> to write.</p>
-+        <.form
-+          :if={@current_account}
-+          for={@form}
-+          id="write"
-+          phx-change="typing"
-+          phx-submit="create"
-+        >
-+          <.input field={@form[:title]} label="Title" maxlength="200" required />
-+          <.input field={@form[:body]} type="textarea" label="First post" rows="5" required />
-+          <button phx-disable-with="Posting…">Post</button>
-+        </.form>
-+      </section>
-     </Layouts.app>
-     """
-   end
 ```
 
 And `lib/elxrbb_web/live/topic_live.ex`:
 
 ```diff file=lib/elxrbb_web/live/topic_live.ex
-@@ -5,7 +5,8 @@
- 
-   alias ElxrBB.{Board, Events}
-   alias ElxrBB.Board.{Thread, Views}
--  alias ElxrBBWeb.{NotFoundError, Online, Param}
-+  alias ElxrBBWeb.{Limits, NotFoundError, Online, Param}
-+  alias Phoenix.LiveView.JS
- 
-   @impl true
-   def mount(%{"id" => param}, _session, socket) do
-@@ -20,6 +21,8 @@
-           socket
-           |> Online.enter({:topic, id})
-           |> assign(topic: topic, page_title: topic.title, news: nil)
-+          |> write(:topic)
-+          |> assign(focus: false)
-           |> load()
- 
-         {:ok, socket}
-@@ -34,19 +37,109 @@
-     {:noreply, socket |> assign(news: describe(event)) |> load()}
-   end
- 
-+  # A page without a form can still send events. This is the check that counts.
-+  @impl true
-+  def handle_event(_event, _params, %{assigns: %{current_account: nil}} = socket) do
-+    {:noreply, socket}
-+  end
-+
-+  def handle_event("reply", %{"id" => id}, socket), do: {:noreply, open(socket, :reply, id)}
-+  def handle_event("edit", %{"id" => id}, socket), do: {:noreply, open(socket, :edit, id)}
-+  def handle_event("cancel", _params, socket), do: {:noreply, write(socket, :topic)}
-+
-+  # Keeps what was typed, so that nothing is lost if the connection drops.
-+  def handle_event("typing", %{"post" => params}, socket) do
-+    {:noreply, fill(socket, params)}
-+  end
-+
-+  def handle_event("save", %{"post" => params}, socket) do
-+    with :ok <- Limits.write(socket.assigns.current_account.user),
-+         {:ok, _post} <- save(socket.assigns, params["body"]) do
-+      {:noreply, write(socket, :topic)}
-+    else
-+      :error ->
-+        {:noreply, socket |> fill(params) |> put_flash(:error, "Not so fast. Wait a minute.")}
-+
-+      {:error, %Ecto.Changeset{errors: errors}} ->
-+        errors = Keyword.put_new(errors, :body, errors[:parent_id])
-+        {:noreply, fill(socket, params, errors)}
-+
-+      {:error, _reason} ->
-+        {:noreply, put_flash(socket, :error, "You cannot change that post.")}
-+    end
-+  end
-+
-+  def handle_event("delete", %{"id" => id}, socket) do
-+    case Board.delete_post(Param.id!(id), socket.assigns.current_account.user_id) do
-+      {:ok, _post} -> {:noreply, socket}
-+      {:error, _reason} -> {:noreply, put_flash(socket, :error, "You cannot delete that post.")}
-+    end
-+  end
-+
-+  # Who is writing always comes from the session, and never from the browser.
-+  defp save(%{writing: writing, topic: topic, current_account: %{user_id: me}}, body) do
-+    case writing do
-+      :topic -> Board.create_post(topic.id, me, %{body: body})
-+      {:reply, post} -> Board.create_post(topic.id, me, %{body: body, parent_id: post.id})
-+      {:edit, post} -> Board.edit_post(post.id, me, %{body: body})
-+    end
-+  end
-+
-+  defp open(socket, action, id) do
-+    case Enum.find(socket.assigns.posts, &(to_string(&1.id) == id and &1.deleted_at == nil)) do
-+      nil -> socket
-+      post -> write(socket, {action, post})
-+    end
-+  end
-+
-+  # `writing` says what the form is for. With a new id, the browser sees a new field,
-+  # and `focus` moves the cursor into it.
-+  defp write(socket, writing) do
-+    body = with {:edit, post} <- writing, do: post.body, else: (_ -> "")
-+
-+    form =
-+      to_form(%{"body" => body}, as: "post", id: "post-#{System.unique_integer([:positive])}")
-+
-+    assign(socket, writing: writing, form: form, focus: true)
-+  end
-+
-+  # The same form with other contents. It keeps its id, so the cursor stays in place.
-+  defp fill(socket, params, errors \\ []) do
-+    form = to_form(params, as: "post", id: socket.assigns.form.id, errors: errors)
-+    assign(socket, form: form)
-+  end
-+
-+  defp label(:topic), do: "Reply to the topic"
-+  defp label({:reply, post}), do: "Reply to #{post.user.username}"
-+  defp label({:edit, _post}), do: "Edit your post"
-+
-   defp load(socket) do
-     posts = Board.list_posts(socket.assigns.topic.id)
--    assign(socket, threads: Thread.build(posts))
-+    assign(socket, posts: posts, threads: Thread.build(posts))
-   end
- 
+@@ -42,7 +42,7 @@
    @impl true
    def render(assigns) do
      ~H"""
@@ -1660,47 +1436,13 @@ And `lib/elxrbb_web/live/topic_live.ex`:
 +    <Layouts.app flash={@flash} online={@online} account={@current_account}>
        <h1>{@topic.title}</h1>
        <p class="meta" id="readers">{@readers} reading this now</p>
--      <.threads threads={@threads} />
-+      <.threads threads={@threads} user_id={@current_account && @current_account.user_id} />
-       <p class="news" role="status">{@news}</p>
-+
-+      <p :if={!@current_account}><.link navigate={~p"/sign-in"}>Sign in</.link> to reply.</p>
-+      <.form :if={@current_account} for={@form} id="write" phx-change="typing" phx-submit="save">
-+        <.input
-+          field={@form[:body]}
-+          type="textarea"
-+          label={label(@writing)}
-+          rows="5"
-+          required
-+          phx-mounted={@focus && JS.focus()}
-+        />
-+        <button phx-disable-with="Saving…">Save</button>
-+        <button :if={@writing != :topic} type="button" phx-click="cancel">Cancel</button>
-+      </.form>
-     </Layouts.app>
-     """
-   end
+       <.threads threads={@threads} />
 ```
-
-Two rules in this code matter more than the rest.
-
-**Hiding a button protects nothing.** The buttons to edit and delete are only shown on
-your own posts, which is a courtesy. Anyone can open the browser's tools and send
-"delete" with any id. So the first `handle_event` turns away visitors, and the board
-checks who owns the post, inside the transaction and with the row locked. That was
-lesson 5's rule, and it has been waiting for this moment.
-
-**The browser never says who you are.** No form has a field for the author. The user id
-comes from the session, which the server looked up by itself.
-
-`phx-change` sends what you type to the server as you go. That seems wasteful, but the
-page's process then knows it. If the connection drops, or you deploy a new version,
-the browser connects to a new process and fills in the form again.
 
 Last, add some style at the end of `priv/static/app.css`:
 
 ```diff file=priv/static/app.css
-@@ -40,3 +40,16 @@
+@@ -40,3 +40,14 @@
  .body { margin: 0; white-space: pre-line; }
  .deleted { color: var(--quiet); font-style: italic; margin: 0; }
  .news:not(:empty) { border-top: 1px solid var(--line); padding-top: 0.5rem; }
@@ -1713,11 +1455,28 @@ Last, add some style at the end of `priv/static/app.css`:
 +input, textarea, button { font: inherit; padding: 0.4rem 0.6rem; }
 +input, textarea { box-sizing: border-box; width: 100%; }
 +main form > button { margin-top: 0.75rem; }
-+.actions { display: flex; gap: 0.5rem; margin: 0.25rem 0 0; }
-+.actions button { font-size: 0.875rem; padding: 0.1rem 0.5rem; }
 +.error { color: light-dark(#a3182a, #ff9aa5); margin: 0.25rem 0 0; }
 +.flash { border: 1px solid var(--line); padding: 0.5rem 0.75rem; }
 ```
+
+## Try it
+
+```console run
+$ mix ecto.migrate
+```
+
+```console
+$ iex -S mix phx.server
+```
+
+1. Open <http://localhost:4000/sign-in> and type any address, such as `you@example.com`.
+2. Your email is at <http://localhost:4000/dev/mailbox>. Open the link in it, and choose
+   a name. The top of the page now shows it.
+3. Follow your name to the settings, and set a password.
+4. Open a private window, which has cookies of its own, and sign in there with the
+   password.
+5. Open the forum in a second tab and sign out in the first. The second tab notices, and
+   the private window stays signed in.
 
 ## Test it
 
@@ -2001,8 +1760,8 @@ defmodule ElxrBB.RateLimitTest do
 end
 ```
 
-Most of these tests are about what must **not** work. That is normal for this kind of
-code. If signing in is broken, you will hear about it within the hour. If an old link
+Most of these tests are about what must **not** work, which is normal for this kind of
+code. If signing in is broken, you'll hear about it within the hour. If an old link
 still works, nobody will tell you.
 
 Create `test/elxrbb_web/sign_in_test.exs`:
@@ -2131,133 +1890,6 @@ defmodule ElxrBBWeb.SignInTest do
 end
 ```
 
-And `test/elxrbb_web/writing_test.exs`:
-
-```elixir file=test/elxrbb_web/writing_test.exs
-defmodule ElxrBBWeb.WritingTest do
-  use ElxrBBWeb.ConnCase, async: true
-
-  alias ElxrBB.Board
-
-  setup %{conn: conn} do
-    n = System.unique_integer([:positive])
-    {member, ada} = sign_in(conn, "ada#{n}")
-    {:ok, bob} = Board.create_user(%{username: "bob#{n}"})
-    {:ok, forum} = Board.create_forum(%{name: "Forum #{n}"})
-    {:ok, topic} = Board.create_topic(forum.id, bob.id, %{title: "Topic #{n}", body: "By bob"})
-    [post] = Board.list_posts(topic.id)
-
-    %{member: member, ada: ada, bob: bob, forum: forum, topic: topic, post: post}
-  end
-
-  test "a member can start a topic", %{member: member, ada: ada, forum: forum} do
-    {:ok, page, _html} = live(member, "/forums/#{forum.id}")
-
-    html = page |> form("#write", topic: %{title: "Hi", body: "Hello"}) |> render_submit()
-    assert html =~ "should be at least 3 character(s)"
-    assert has_element?(page, "input[aria-invalid=true][aria-describedby=topic_title-errors]")
-    assert has_element?(page, "textarea", "Hello")
-
-    {:ok, _page, html} =
-      page
-      |> form("#write", topic: %{title: "Hi all", body: "Hello"})
-      |> render_submit()
-      |> follow_redirect(member)
-
-    assert html =~ "Hi all"
-    assert [%{user_id: author}, _topic] = Board.list_topics(forum.id)
-    assert author == ada.id
-  end
-
-  test "a member can reply, edit and delete", context do
-    %{member: member, ada: ada, bob: bob, topic: topic, post: post} = context
-    {:ok, page, _html} = live(member, "/topics/#{topic.id}")
-
-    page |> element("#post-#{post.id} button", "Reply") |> render_click()
-    assert has_element?(page, "#write label", "Reply to #{bob.username}")
-    page |> form("#write", post: %{body: "Hello bob"}) |> render_submit()
-
-    [_, reply] = Board.list_posts(topic.id)
-    assert {reply.parent_id, reply.user_id} == {post.id, ada.id}
-    assert has_element?(page, ".threads .threads #post-#{reply.id}", "Hello bob")
-
-    page |> element("#post-#{reply.id} button", "Edit") |> render_click()
-    assert has_element?(page, "#write textarea", "Hello bob")
-    page |> form("#write", post: %{body: "Hello, bob!"}) |> render_submit()
-    assert has_element?(page, "#post-#{reply.id}", "Hello, bob!")
-    assert has_element?(page, "#write label", "Reply to the topic")
-
-    page |> element("#post-#{reply.id} button", "Delete") |> render_click()
-    assert has_element?(page, "#post-#{reply.id}", "This post was deleted.")
-  end
-
-  test "what you typed stays while others post", context do
-    %{member: member, bob: bob, topic: topic} = context
-    {:ok, page, _html} = live(member, "/topics/#{topic.id}")
-    [id] = field_id(page)
-    page |> form("#write", post: %{body: "Half a sen"}) |> render_change()
-
-    # A new id would be a new field, and the cursor would jump out of the old one.
-    assert field_id(page) == [id]
-    {:ok, _post} = Board.create_post(topic.id, bob.id, %{body: "Me first"})
-
-    assert render(page) =~ "Me first"
-    assert has_element?(page, "#write textarea", "Half a sen")
-  end
-
-  defp field_id(page) do
-    page
-    |> element("#write textarea")
-    |> render()
-    |> LazyHTML.from_fragment()
-    |> LazyHTML.attribute("id")
-  end
-
-  test "nobody can change another person's post", context do
-    %{member: member, topic: topic, post: post} = context
-    {:ok, page, _html} = live(member, "/topics/#{topic.id}")
-    refute has_element?(page, "#post-#{post.id} button", "Edit")
-    refute has_element?(page, "#post-#{post.id} button", "Delete")
-
-    # The buttons are missing, but anyone can send the messages behind them.
-    assert render_click(page, "delete", %{"id" => "#{post.id}"}) =~ "You cannot delete that post."
-    render_click(page, "edit", %{"id" => "#{post.id}"})
-    assert render_submit(page, "save", %{"post" => %{"body" => "Hacked"}}) =~ "You cannot change"
-
-    assert {:ok, %{body: "By bob"}} = Board.fetch_post(post.id)
-  end
-
-  test "a visitor can read, and nothing else", context do
-    %{conn: conn, forum: forum, topic: topic} = context
-
-    for {path, event, params} <- [
-          {"/topics/#{topic.id}", "save", %{"post" => %{"body" => "x"}}},
-          {"/forums/#{forum.id}", "create", %{"topic" => %{"title" => "xxx", "body" => "x"}}}
-        ] do
-      {:ok, page, _html} = live(conn, path)
-      refute has_element?(page, "#write")
-      assert has_element?(page, "main a[href='/sign-in']", "Sign in")
-      render_submit(page, event, params)
-    end
-
-    assert [%{post_count: 1}] = Board.list_topics(forum.id)
-  end
-
-  test "ten posts a minute are enough", %{member: member, topic: topic} do
-    {:ok, page, _html} = live(member, "/topics/#{topic.id}")
-    write = fn n -> page |> form("#write", post: %{body: "Post #{n}"}) |> render_submit() end
-
-    # A new minute may begin on the way, and then 20 are allowed. 21 never are.
-    for n <- 1..21, do: write.(n)
-    assert has_element?(page, ".flash[role=alert]", "Not so fast")
-    assert has_element?(page, "textarea", "Post 21")
-  end
-end
-```
-
-"Nobody can change another person's post" does what an attacker would do: it sends the
-events without the buttons.
-
 Edit `test/elxrbb/board/concurrency_test.exs`, for many clicks on one link:
 
 ```diff file=test/elxrbb/board/concurrency_test.exs
@@ -2319,28 +1951,8 @@ node needs too. `persistent` keeps them when the library starts and loads its de
 
 ```console run
 $ mix check
-Result: 102 passed (3 doctests, 99 tests)
+Result: 96 passed (3 doctests, 93 tests)
 ```
-
-## Try it
-
-```console run
-$ mix ecto.migrate
-```
-
-```console
-$ iex -S mix phx.server
-```
-
-1. Open <http://localhost:4000/sign-in> and type any address, such as
-   `you@example.com`.
-2. Your email is at <http://localhost:4000/dev/mailbox>. Open the link in it, and
-   choose a name.
-3. Start a topic, reply to it, and edit your reply.
-4. Open a private window, which has cookies of its own, and sign in with another
-   address. Reply to yourself, and watch the other window.
-5. Open the same topic in a second tab and sign out in the first. The second tab
-   notices.
 
 ## How this differs from `phx.gen.auth`
 
@@ -2356,26 +1968,24 @@ The ideas are the same, so you should recognize most of what the generator write
 | The cookie lasts two weeks | A box to tick, "keep me logged in" |
 | | A page to change the email address |
 
-For your next project, use the generator. Many people have looked for mistakes in it.
-Now you can read it, and change it without fear.
+For your next project, use the generator, because many people have looked for mistakes
+in it. Now you can read it, and change it without fear.
 
 ## What is missing
 
-- The forum only speaks HTTP. The cookie is ready for HTTPS, and lesson 16 adds it.
-- Members cannot delete their account.
-- You cannot change your email address yet. That is the first exercise.
-- Only `iex` can open a forum, and nobody can remove a post that is not their own.
-  Moderators arrive in lesson 14.
+Members can sign in, and then they can't do anything that a visitor can't. Lesson 13
+changes that. Some things have to wait longer:
 
-You also only find out that someone answered you if you go and look. In lesson 13 the
-forum will tell you.
+- The forum only speaks HTTP. The cookie is ready for HTTPS, and lesson 18 adds it.
+- Members can't delete their account. That comes in lesson 17.
+- You can't change your email address yet. That's the first exercise.
 
 ## What to take away
 
 - Find out who is asking on the server, from the session. Never let the browser say it.
-- Check permission where the change is made. A hidden button is not a check.
+- Keep private data in a record of its own, away from what every page loads.
 - Store hashes of passwords and tokens, never the values themselves.
-- A session that is a row in a table can be ended.
+- A session that's a row in a table can be ended.
 - Limit what a program could do thousands of times.
 - Give the same answer whether or not an account exists.
 - Test what must not work.
@@ -2391,4 +2001,4 @@ forum will tell you.
 
 ---
 
-Next: [Lesson 13, "Notifications"](13-notifications.md).
+Next: [Lesson 13, "Writing posts"](13-writing-posts.md).

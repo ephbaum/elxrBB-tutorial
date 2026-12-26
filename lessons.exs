@@ -24,13 +24,17 @@
   # Lesson 11
   {"docs/11-reliable-events-with-oban.md", "3dea46f6fa19b312cc368432a22dde03e896fd6c"},
   # Lesson 12
-  {"docs/12-accounts-and-ownership.md", "9fe2e9c401c873600d882856f4c12a41ebd88edf"},
+  {"docs/12-accounts-and-signing-in.md", "9c3bf0efe0bd367aec8bca02d53d1a72ee15f7b0"},
   # Lesson 13
-  {"docs/13-notifications.md", "464d77d50506ce6da0cc8c344f6c3aae727b4b3e"},
+  {"docs/13-writing-posts.md", "81efc4ef5224ae9620d876d51e3b2da6f0d58223"},
   # Lesson 14
-  {"docs/14-roles-and-moderation.md", "0780a8ff8510270eef4a06589756cb7092470574"},
+  {"docs/14-notifications.md", "155389e269fc7038a805d4463f0b2e642ff5f8be"},
   # Lesson 15
-  {"docs/15-pagination-and-search.md", "f756ab223e80f6b3b4a79dfaf6f79fa90f43d87f"},
+  {"docs/15-roles-and-moderation.md", "05b48454a790940f71cf4461140312440cb16883"},
   # Lesson 16
-  {"docs/16-a-clustered-deployment.md", "a03c88f0212f857fafc9006a65bcb23b032069e6"}
+  {"docs/16-pagination-and-search.md", "eb9140cd5a452ae805544c06d49e8e7dadf6d35a"},
+  # Lesson 17
+  {"docs/17-deleting-an-account.md", "2e05c268221a104a1bd4d01dca38defacb497793"},
+  # Lesson 18
+  {"docs/18-a-clustered-deployment.md", "c967bc1092e57ddabc579ae038b79bb110dff915"}
 ]

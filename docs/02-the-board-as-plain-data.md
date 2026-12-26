@@ -1,20 +1,20 @@
 # Lesson 2: The board as plain data
 
-By the end of this lesson you will have a working forum with users, forums,
-topics and replies. It has no database, no server and no pages. The whole board
-is one value that you can hold in a variable in `iex`.
+By the end of this lesson you'll have a working forum with users, forums, topics
+and replies, but no database, server or pages. The whole board is one value that
+you can hold in a variable in `iex`.
 
-That is a good way to learn Elixir's data, and a useful way to design a system.
-The rules get settled while they are still easy to test.
+That's a good way to learn Elixir's data, and it's a useful way to design a
+system too, because you settle the rules while they're still easy to test.
 
 Start in the project from [lesson 1](01-a-project-a-module-a-test.md).
 
 ## Data has no methods
 
 In object-oriented code, a `User` class would hold a user's data, check it in a
-constructor, and offer methods to change it. In Elixir the data and the functions
-are separate. A **struct** is a map with a fixed set of keys, and it does nothing
-by itself. Functions in a module create structs and work on them.
+constructor, and offer methods to change it. Elixir keeps the data and the
+functions apart. A **struct** is a map with a fixed set of keys, and it does
+nothing by itself. Functions in a module create structs and work on them.
 
 When something can go wrong in an ordinary way, a function returns a value that
 says so, instead of throwing:
@@ -25,8 +25,8 @@ says so, instead of throwing:
 ```
 
 These are **tagged tuples**: the first element is an atom that says what kind of
-result it is. You will see `:ok` and `:error` used this way everywhere in Elixir.
-Raising an error is for bugs, and a mistyped username is not a bug.
+result it is. You'll see `:ok` and `:error` used this way everywhere in Elixir.
+Raising an error is for bugs, and a mistyped username isn't a bug.
 
 This lesson uses four ways to group values:
 
@@ -39,8 +39,10 @@ This lesson uses four ways to group values:
 
 ## The checks
 
-Every record needs its input checked, so begin there. Create
-`lib/elxrbb/board/validation.ex`:
+Every record needs its input checked, so the checks come before the first
+struct. This is the densest file in the lesson. Skim it for the shape, which is
+one small function per check, and come back once you've seen `User` call it.
+Create `lib/elxrbb/board/validation.ex`:
 
 ```elixir file=lib/elxrbb/board/validation.ex
 defmodule ElxrBB.Board.Validation do
@@ -120,29 +122,34 @@ defmodule ElxrBB.Board.Validation do
 end
 ```
 
-Three parts of this module are worth a second look.
+Some of this module is worth a second look.
 
-**`take/2` lists what is allowed.** (The `/2` means that it takes two arguments.)
-A form can send any field it likes,
-including `role=admin`. Only the fields that a record asks for get through.
+**`take/2` lists what's allowed.** (The `/2` means that it takes two arguments.)
+A form can send any field it likes, including `role=admin`, but only the fields
+that a record asks for get through.
 
 It also accepts string keys without turning them into atoms. Atoms are never
 garbage collected, so code that calls `String.to_atom/1` on user input lets a
-stranger fill the memory of your server. Going from the known atom to a string
-avoids that.
+stranger fill your server's memory. Going from the known atom to a string avoids
+that.
 
-**`for` builds something.** It is a **comprehension**, not a loop: it makes a new
-collection, here a map because of `into: %{}`. An element that does not match
+**`for` builds something.** It's a **comprehension**, not a loop: it makes a new
+collection, here a map because of `into: %{}`. An element that doesn't match
 `{:ok, value}` is skipped, which is how missing fields drop out.
 
 **`check/2` chooses by shape.** One clause matches the empty list and the other
 matches everything else.
 
-Two smaller things: `cond` runs the first branch whose condition is true, and `++`
-joins two lists.
+A few smaller things:
+
+- `cond` runs the first branch whose condition is true.
+- `++` joins two lists.
+- `#{…}` inside a string puts a value into it. This is **interpolation**.
+- `min..max//1` matches a **range** such as `3..32` and names its two ends. The
+  `//1` says that it counts up in steps of one.
 
 You may be wondering about Ecto, the library that usually does this work. It
-arrives with the database in lesson 10, and by then you will know which parts of
+arrives with the database in lesson 10, and by then you'll know which parts of
 it you need.
 
 ## The first record
@@ -216,14 +223,14 @@ iex> User.new(%{username: "a!"})
 ```
 
 Look at `{:ok, user} = User.new(…)`. In Elixir `=` is a **match**, not an
-assignment. The left side is a pattern. If the right side fits, its variables are
-filled in; if not, the line raises. So this line says "I expect success, and I
-want to know at once if I was wrong". That suits `iex` and tests. In code that
-has to handle both results, you will use `with` or `case`.
+assignment. The left side is a pattern: if the right side fits, its variables
+are filled in, and if it doesn't, the line raises. So this line says "I expect
+success, and I want to know at once if I was wrong". That suits `iex` and tests.
+In code that has to handle both results, you'll use `with` or `case`.
 
-The regular expression uses `\A` and `\z` rather than `^` and `$`. In Elixir, `$`
-also matches just before a final newline, so it would let `"ada\n"` through a
-check that did not trim first.
+The regular expression uses `\A` and `\z` rather than `^` and `$`. In Elixir,
+`$` also matches just before a final newline, so it would let `"ada\n"` through
+a check that didn't trim first.
 
 ## Forums
 
@@ -266,8 +273,8 @@ end
 ```
 
 `with` runs a step and carries on only if the result matches the pattern on the
-left of `<-`. If `check/2` returns `{:error, errors}`, then `with` stops there
-and returns that value unchanged. Here there is only one step. It becomes far
+left of `<-`. If `check/2` returns `{:error, errors}`, `with` stops there and
+returns that value unchanged. There's only one step here, but it becomes far
 more useful when there are four.
 
 ## A board that holds them
@@ -376,11 +383,11 @@ end
 The board is a struct with one map for each kind of record, keyed by id. Every
 function takes a board as its first argument.
 
-Now for the biggest difference from object-oriented code. There, you would call a
-method such as `board.addUser(user)`, and the board itself would change. Nothing
-here changes the board. It cannot, because every value in Elixir is **immutable**:
-once made, it can never change.
-`Map.put` returns a new map, and `insert` returns a new board:
+Now for the biggest difference from object-oriented code. There, you'd call a
+method such as `board.addUser(user)`, and the board itself would change. Here
+nothing changes the board, and nothing can, because every value in Elixir is
+**immutable**: once made, it stays as it is. `Map.put` returns a new map, and
+`insert` returns a new board:
 
 ```elixir iex
 iex> alias ElxrBB.Board
@@ -392,19 +399,23 @@ iex> map_size(later.users)
 1
 ```
 
-`board` is still empty, and it always will be. If you hold a value, no other code
-can alter it behind your back. This is not as wasteful as it sounds: the new map
-shares almost all of its memory with the old one, which is safe because neither
-can change.
+The underscore in `_ada` tells the compiler that you don't plan to use that value.
+
+`board` is still empty, and it always will be. If you hold a value, no other
+code can alter it behind your back. This isn't as wasteful as it sounds, because
+the new map shares almost all of its memory with the old one. That's safe when
+neither can change.
 
 You can reuse a name, as `insert` does with `board = …`. That points the name at
-a new value. Anything else that holds the old value still has it.
+a new value, and anything else that holds the old value still has it.
 
-Two more patterns appear in this file:
+Some more patterns appear in this file:
 
 - `%{^id => record}` in `fetch` uses `^`, the **pin**. Without it, a name in a
-  pattern is filled in. With it, the pattern compares against the value that `id`
-  already has.
+  pattern is filled in. With it, the pattern compares against the value that
+  `id` already has.
+- `%{map | key: value}` makes a copy of a map or struct with that key changed.
+  The key has to exist already, so a typo raises instead of adding a field.
 - `&Map.put(&1, record.id, record)` is a short **anonymous function**, and `&1`
   is its first argument. `&(&1 + 1)` means `fn n -> n + 1 end`.
 
@@ -604,16 +615,16 @@ Now teach the board about them. Edit `lib/elxrbb/board.ex`:
 ```
 
 This is `with` doing its real job. Read `create_topic` from top to bottom: the
-forum exists, the author exists, the topic is valid, the post is valid. Only then
-is anything stored. Whichever step fails first, its error is what the caller
-gets. Without `with`, you would need four nested `case` expressions.
+forum exists, the author exists, the topic is valid, the post is valid, and only
+then is anything stored. If a step fails, its error is what the caller gets.
+Without `with`, you'd need four nested `case` expressions.
 
 The order also protects a rule. A topic without an opening post would be a page
-with nothing on it, so both parts are checked before either is stored. There is
-no half-finished state to clean up, because the old board was never touched. If a
-step fails, the caller still has it.
+with nothing on it, so both parts are checked before either is stored. If a step
+fails there's no half-finished state to clean up, because the old board was
+never touched and the caller still has it.
 
-## Use it
+## Try it
 
 ```elixir iex
 iex> alias ElxrBB.Board
@@ -629,7 +640,7 @@ iex> Board.create_post(board, topic.id, 999, %{body: "Boo"})
 {:error, {:not_found, :user}}
 ```
 
-That is a forum.
+That's a forum.
 
 ## Test it
 
@@ -773,9 +784,9 @@ defmodule ElxrBB.BoardTest do
 end
 ```
 
-`setup` runs before each test. The map it returns is passed to the test, which
-matches the parts it needs in its first line. Each test gets its own board, so
-no test can upset another and there is nothing to reset.
+`setup` runs before each test and returns a map, and the test matches the parts
+it needs in its first line. Each test gets its own board, so no test can upset
+another and there's nothing to reset.
 
 ```console run
 $ mix check
@@ -784,9 +795,9 @@ Result: 25 passed (4 doctests, 21 tests)
 
 ## What is missing
 
-In `iex` you carried `board` from one line to the next yourself. A real forum has
-many visitors at once. Suppose two of them reply at the same moment, each starting
-from the same board:
+In `iex` you carried `board` from one line to the next yourself. A real forum
+has many visitors at once. Suppose two of them reply at the same moment, each
+starting from the same board:
 
 ```elixir iex
 iex> alias ElxrBB.Board
@@ -800,11 +811,13 @@ iex> {length(Board.list_posts(one, topic.id)), length(Board.list_posts(two, topi
 ```
 
 Now there are two boards. Each has one of the replies, and neither has both.
-Something has to own the current board and accept changes one at a time.
+This is a **race condition**: the result depends on who gets there first, and
+someone's work is lost. Something has to own the current board and accept
+changes one at a time.
 
 In many web applications that something is the database. On the BEAM you have
 another choice: a **process** that stays alive, holds the board and handles one
-request at a time. In lesson 3 you will write one by hand.
+request at a time. In lesson 3 you'll write one by hand.
 
 ## What to take away
 
@@ -816,14 +829,14 @@ request at a time. In lesson 3 you will write one by hand.
 
 ## Exercises
 
-1. A failed `create_topic` reports a bad title or a missing body, but never both.
-   Change it to report both. Which is simpler: changing `with`, or checking the
-   two records before it?
+1. A failed `create_topic` reports a bad title or a missing body, but never
+   both. Change it to report both. Which is simpler: changing `with`, or
+   checking the two records before it?
 2. Add `Board.rename_forum(board, forum_id, name)`. Take care that a forum can
-   keep its own name without being told that it is taken.
+   keep its own name without being told that it's taken.
 3. `list_topics` reads every topic on the board to find those in one forum.
-   Change the board so that it does not have to. What else must you now keep
-   up to date?
+   Change the board so that it doesn't have to. What else must you now keep up
+   to date?
 
 ---
 

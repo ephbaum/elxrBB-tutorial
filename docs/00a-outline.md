@@ -1,6 +1,6 @@
 # Outline
 
-Every lesson was written after its code worked. They build on each other, so read them
+Each lesson was written after its code worked. They build on each other, so read them
 in order.
 
 ## Elixir and OTP
@@ -23,16 +23,18 @@ in order.
 | 9 | [Phoenix in front](09-phoenix-in-front.md) | LiveView as one more process that receives events | Written |
 | 10 | [PostgreSQL behind](10-postgresql-behind.md) | Ecto, migrations, transactions, and when you do not need a process | Written |
 | 11 | [Reliable events with Oban](11-reliable-events-with-oban.md) | Saving a change and its follow-up work together; safe retries | Written |
-| 12 | [Accounts and ownership](12-accounts-and-ownership.md) | Sign-in links, sessions, passwords, and who may change what | Written |
+| 12 | [Accounts and signing in](12-accounts-and-signing-in.md) | Sign-in links, sessions, passwords, and limits on guessing | Written |
+| 13 | [Writing posts](13-writing-posts.md) | Forms in LiveView, and taking the author from the session | Written |
 
 ## A board you could run
 
 | # | Lesson | What you learn | Status |
 | --- | --- | --- | --- |
-| 13 | [Notifications](13-notifications.md) | Adding a feature by listening to events that already exist | Written |
-| 14 | [Roles and moderation](14-roles-and-moderation.md) | Permissions, and an audit trail built from events | Written |
-| 15 | [Pagination and search](15-pagination-and-search.md) | Queries that stay fast on a large forum | Written |
-| 16 | [A clustered deployment](16-a-clustered-deployment.md) | Releases, migrations and TLS on two nodes | Written |
+| 14 | [Notifications](14-notifications.md) | Adding a feature by listening to events that already exist | Written |
+| 15 | [Roles and moderation](15-roles-and-moderation.md) | Permissions, and an audit trail built from events | Written |
+| 16 | [Pagination and search](16-pagination-and-search.md) | Queries that stay fast on a large forum | Written |
+| 17 | [Deleting an account](17-deleting-an-account.md) | Finding every trace of a person, and what stays for the others | Written |
+| 18 | [A clustered deployment](18-a-clustered-deployment.md) | Releases, migrations and TLS on two nodes | Written |
 
 Possible extensions after that: voting, Markdown, avatars, private messages and
 an admin dashboard.

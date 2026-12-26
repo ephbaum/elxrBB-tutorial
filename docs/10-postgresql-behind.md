@@ -3,10 +3,12 @@
 Stop the forum and it forgets everything. In this lesson you put a database behind
 it, so that posts survive a restart, and two servers can run the same forum.
 
-This lesson also removes something. The server from lesson 3 and the store from
-lesson 4 exist to keep the board safe while many people change it. PostgreSQL does
-that too, and it writes to disk. Knowing when you do **not** need a process is part of
-knowing OTP.
+This lesson also removes something. The server from lesson 3 and the store from lesson 4
+exist to keep the board safe while many people change it. PostgreSQL does that too, and
+it writes to disk. Knowing when you do **not** need a process is part of knowing OTP.
+
+You'll replace the server and the store in one go, so the forum won't run again until
+you reach `mix setup`, under "Try it". Don't worry if things look broken along the way.
 
 Start in the project from [lesson 9](09-phoenix-in-front.md).
 
@@ -52,9 +54,9 @@ no password. Change `username` and `password` in the settings to fit.
    end
 ```
 
-`ecto_sql` is Ecto for SQL databases, and `postgrex` speaks PostgreSQL's own language
-over the network. `mix setup` will prepare everything for someone who has just cloned
-the project. `mix test` now creates and updates its database first.
+`ecto_sql` is Ecto for SQL databases, and `postgrex` speaks PostgreSQL's own protocol.
+`mix setup` will prepare everything for someone who has just cloned the project, and
+`mix test` now creates and updates its database first.
 
 ```console run
 $ mix deps.get
@@ -68,8 +70,8 @@ defmodule ElxrBB.Repo do
 end
 ```
 
-The **repo**, short for repository, is the way to the database. It is a supervisor
-with a **pool** of processes below it, ten by default. Each holds one open
+The **repo**, short for repository, is the way to the database. It's a supervisor with a
+**connection pool** below it: ten processes by default, each holding one open
 connection. A query borrows a connection and gives it back.
 
 Tell Ecto's Mix tasks about the repo, in `config/config.exs`:
@@ -213,24 +215,23 @@ The rules in here are **constraints**. PostgreSQL enforces them whatever the
 application does:
 
 - `null: false` means that the value must be there.
-- `references(:forums)` means that a topic's forum must exist.
-- A `unique_index` allows each value once. The one on `lower(username)` makes "Ada"
-  and "ada" the same name, as before.
+- `references(:forums)` is a **foreign key**: a topic's forum must exist.
+- A `unique_index` allows each value once. The one on `lower(username)` makes "Ada" and
+  "ada" the same name, as before.
 - The last one covers two columns. A reply's parent must be a post that exists **and**
   is in the same topic.
 
 An **index** also makes searches fast. PostgreSQL can find the topics of one forum in
 order, without reading the topics of all the others.
 
-Once other people have run a migration, do not edit it. Their database will not run it
-again. Write a new one.
+Once other people have run a migration, don't edit it, because their database won't run
+it again. Write a new one.
 
 ## Records that know their table
 
-In lesson 2 you wrote structs and checked their values by hand. Ecto has a tool for
-each half. A **schema** is a struct that knows which table it belongs to. A
-**changeset** holds a change that somebody asked for, together with everything that is
-wrong with it.
+In lesson 2 you wrote structs and checked their values by hand. Ecto has a tool for each
+half. A **schema** is a struct that knows which table it belongs to. A **changeset**
+holds a change that somebody asked for, together with everything that's wrong with it.
 
 Replace `lib/elxrbb/board/user.ex`:
 
@@ -280,14 +281,14 @@ end
 
 Read `changeset` as a pipeline of checks:
 
-- `cast` picks the fields that a caller may set, and converts their values. `:role` is
-  not on the list, so passing it does nothing. The keys may be strings, which is how a
+- `cast` picks the fields that a caller may set, and converts their values. `:role`
+  isn't on the list, so passing it does nothing. The keys may be strings, which is how a
   form sends them.
 - `clean_text` is yours, and comes next.
-- The `validate_` functions each add an error, or do not. All of them run, so a person
+- The `validate_` functions each add an error, or don't. All of them run, so a person
   hears about every problem at once.
-- `unique_constraint` checks nothing by itself. It says what to do if PostgreSQL
-  refuses the name: turn that into an ordinary error for `:username`.
+- `unique_constraint` checks nothing by itself. It says what to do if PostgreSQL refuses
+  the name: turn that into an ordinary error for `:username`.
 
 Replace `lib/elxrbb/board/validation.ex`, which has much less to do now:
 
@@ -415,7 +416,12 @@ end
 ```
 
 `belongs_to :user` adds the field `user_id`, and also a field `user` that can hold the
-user's whole record. It is empty until you ask for it.
+user's whole record. It's empty until you ask for it.
+
+If you've used an object-relational mapper (ORM), two things are missing here on
+purpose. A record has no `save()`, because it's only data and all changes go through the
+repo. And reading `topic.user` never runs a query behind your back: either you loaded
+the user, or it isn't there.
 
 Replace `lib/elxrbb/board/post.ex`:
 
@@ -487,7 +493,7 @@ another topic.
 ## The board
 
 `ElxrBB.Board` was a set of pure functions that took a board and returned a new one.
-There is no board in memory to pass around any more. Replace `lib/elxrbb/board.ex`:
+There's no board in memory to pass around any more. Replace `lib/elxrbb/board.ex`:
 
 ```elixir file=lib/elxrbb/board.ex
 defmodule ElxrBB.Board do
@@ -737,7 +743,11 @@ end
 ```
 
 The functions have the names that you know from the server, without the first argument
-that said which board. Four ideas in this file are new.
+that said which board. The ideas behind them are mostly new.
+
+**A query is built in Elixir.** `from p in Post, where: p.topic_id == ^id` reads much
+like SQL: `p` stands for each row in the table of `Post`. It only describes the query.
+Nothing runs until you pass it to the repo, so you can build one up in steps.
 
 **A transaction** is a group of changes that all happen, or none do. A new topic is a
 row in `topics`, a row in `posts` and a change to the topic's numbers. If the body is
@@ -745,26 +755,29 @@ empty, `insert_topic` returns an error, `Repo.transact` undoes the topic that wa
 already inserted, and nobody ever sees a topic without a post.
 
 **Let the database decide.** You might want to look first whether a username is taken,
-and insert it if not. Two people can both look, both find it free, and both insert.
-The unique index settles it, because PostgreSQL allows only one. In lesson 3 the
-server prevented this by handling one request at a time, for the whole forum. A
-database makes two requests wait for each other only if they touch the same rows.
+and insert it if not. That's a race condition: two people can both look, both find it
+free, and both insert. The unique index settles it, because PostgreSQL allows only one.
+In lesson 3 the server prevented this by handling one request at a time, for the whole
+forum. A database makes two requests wait for each other only if they touch the same
+rows.
 
 **A lock** is for when you must read first. `delete_post` has to know who wrote the
 post. `lock: "FOR UPDATE"` makes any other request that wants to lock or change this
-post wait until the transaction ends. It then sees that the post is already deleted.
+post wait until the transaction ends, and by then it can see that the post is already
+deleted.
 
-For numbers you do not need to read at all. `inc: [post_count: 1]` tells PostgreSQL to
-add one to whatever is there. Lesson 8 warned about reading a number, adding one and
-writing it back, and that is just as wrong here.
+You don't need to read numbers at all. `inc: [post_count: 1]` tells PostgreSQL to add
+one to whatever is there. Lesson 8 warned about reading a number, adding one and writing
+it back, and that's just as wrong here.
 
 **Ask once.** A forum page shows the author of every topic. If the page fetched each
-author by itself, 50 topics would take 51 queries. This is common enough to have a
-name, the **N+1 problem**. `preload: :user` fetches all the authors in one more query,
-so it is two however long the list is.
+author by itself, 50 topics would take 51 queries. This is common enough to have a name,
+the **N+1 problem**. `preload: :user` fetches all the authors in one more query, so it's
+two however long the list is.
 
-In a query, `^` puts in a value from outside. It is always sent separately from the
-SQL, so nothing that a visitor types can become part of the command.
+**Values travel separately.** In a query, `^` puts in a value from outside. It's always
+sent apart from the SQL, so nothing that a visitor types can become part of the command.
+That's what rules out **SQL injection**.
 
 ## Say goodbye to two processes
 
@@ -777,7 +790,7 @@ $ rm lib/elxrbb/board/store.ex
 $ rm test/elxrbb/board/server_test.exs
 ```
 
-They were not a mistake. Compare what each side gives you:
+They weren't a mistake. Compare what each side gives you:
 
 | | Server and ETS | PostgreSQL |
 | --- | --- | --- |
@@ -892,10 +905,9 @@ trips to the database: a thousand views of a topic are one row changed, once.
 
 ## Events carry what readers need
 
-A page used to look up the name of whoever did something. That cost almost nothing
-from ETS, but now each one would be a query. The board already has the user in its
-hands when it announces an event, so let the event carry it. Edit
-`lib/elxrbb/board/event.ex`:
+A page used to look up the name of whoever did something. That cost almost nothing from
+ETS, but now each one would be a query. The board already has the user in its hands when
+it announces an event, so let the event carry it. Edit `lib/elxrbb/board/event.ex`:
 
 ```diff file=lib/elxrbb/board/event.ex
 @@ -3,14 +3,14 @@
@@ -991,13 +1003,12 @@ The record comes with its topic too, so `describe` needs no queries. Edit
 ```
 
 Look again at where the board calls `announce`: always after the transaction. An event
-that is sent from inside could reach a page before the change is committed. The page
-would read the topic, find nothing new, and never look again. Save first, announce
-second.
+sent from inside could reach a page before the change is committed. The page would read
+the topic, find nothing new, and never look again. Save first, announce second.
 
 ## The pages
 
-Lesson 9 put everything that pages know about the board into a few function calls. So
+Lesson 9 put everything that pages know about the board into a few function calls, so
 these three edits only change who they call. `lib/elxrbb_web/live/forums_live.ex`:
 
 ```diff file=lib/elxrbb_web/live/forums_live.ex
@@ -1104,8 +1115,8 @@ And `lib/elxrbb_web/live/topic_live.ex`:
  
 ```
 
-One more thing changes at the edge. Integers in Elixir have no upper limit, but an id
-in PostgreSQL has 64 bits. Someone will try `/topics/99999999999999999999`, and should
+One more thing changes at the edge. Integers in Elixir have no upper limit, but an id in
+PostgreSQL has 64 bits. Someone will try `/topics/99999999999999999999`, and they should
 get the "not found" page and not a crash. Edit `lib/elxrbb_web/param.ex`:
 
 ```diff file=lib/elxrbb_web/param.ex
@@ -1129,7 +1140,7 @@ get the "not found" page and not a crash. Edit `lib/elxrbb_web/param.ex`:
    end
 ```
 
-## Something to look at
+## Try it
 
 Until now you typed in the first posts by hand after each start. Create
 `priv/repo/seeds.exs`:
@@ -1211,9 +1222,13 @@ and no page knows that there are two servers.
 ## Test it
 
 Tests that share a database can trip over each other's rows. Ecto's **sandbox** solves
-this: each test runs in a transaction of its own, and at the end the sandbox undoes
-it. The tests can even run at the same time, because none of them sees what another
-has not committed.
+this: each test runs in a transaction of its own, which the sandbox undoes at the end.
+The tests can even run at the same time, because none of them sees what another hasn't
+committed.
+
+There's a lot of test code from here on, because so much moved. Most of it checks the
+rules that you already know. The part to read closely is "Many people at once", and you
+can paste the rest.
 
 Create `test/support/data_case.ex`:
 
@@ -1472,8 +1487,8 @@ end
 ### Many people at once
 
 You removed the process that took one change at a time, so you should prove that the
-board is still right without it. The sandbox is no help, since everything in a test
-goes through one connection. Create `test/elxrbb/board/concurrency_test.exs`:
+board is still right without it. The sandbox is no help, since everything in a test goes
+through one connection. Create `test/elxrbb/board/concurrency_test.exs`:
 
 ```elixir file=test/elxrbb/board/concurrency_test.exs
 defmodule ElxrBB.Board.ConcurrencyTest do
@@ -1887,20 +1902,19 @@ the job wait until PostgreSQL accepts connections.
 
 ## What is missing
 
-There is a small gap between "save" and "announce". If the server loses power right
-there, the post is saved and nobody hears about it. For an open page that is no
-problem, because it reads everything again on the next visit. For an email that says
-"someone replied to you" it is, because that email would never be sent.
+There's a small gap between "save" and "announce". If the server loses power right
+there, the post is saved and nobody hears about it. For an open page that's no problem,
+because it reads everything again on the next visit. For an email that says "someone
+replied to you" it is, because that email would never be sent.
 
-In lesson 11, **Oban** closes the gap. It saves the work to be done in the same
+In lesson 11, **Oban** closes the gap by saving the work to be done in the same
 transaction as the post.
 
 ## What to take away
 
-- Use a process for what lives with the system. Use a database for what must outlive
-  it.
+- Use a process for what lives with the system. Use a database for what must outlive it.
 - Changes that belong together go in one transaction.
-- Do not check and then act. Let a constraint decide, and turn its refusal into an
+- Don't check and then act. Let a constraint decide, and turn its refusal into an
   ordinary error.
 - If you must read before you write, lock the row.
 - Announce after the commit, never before.

@@ -1,7 +1,7 @@
 # Lesson 4: Supervision and ETS
 
-In lesson 3 a single process holds the board. If it crashes, two things go wrong:
-nobody can use the board, and every post is lost.
+In lesson 3 a single process holds the board. If it crashes, two things go
+wrong: nobody can use the board, and every post is lost.
 
 This lesson fixes them one at a time. A **supervisor** will restart the process,
 and a table that outlives it will keep the records. The table also lets any number
@@ -11,28 +11,28 @@ Start in the project from [lesson 3](03-processes-hold-state.md).
 
 ## Let it crash
 
-Elixir programmers often say "let it crash", and it is easy to take that the wrong
-way. It does not mean that errors do not matter.
+Elixir programmers often say "let it crash", and it's easy to take that the
+wrong way. It doesn't mean that errors don't matter.
 
-There are two kinds of failure. You have already dealt with the first: someone
-types a username that is taken, and gets `{:error, …}`. You expected that, so the
+There are two kinds of failure. You've already dealt with the first: someone
+types a username that's taken, and gets `{:error, …}`. You expected that, so the
 code has an answer for it.
 
-The second kind is a bug, or a state that you never thought of. You cannot write
-code for a problem that you did not foresee. If you try, by catching everything and
-carrying on, the process continues with data that may be wrong. It is safer to
-stop and start again from a state that you know is good. It is the same reason
-that turning a device off and on again so often works.
+The second kind is a bug, or a state that you never thought of, and you can't
+write code for a problem that you didn't foresee. If you try, by catching
+everything and carrying on, the process continues with data that may be wrong.
+It's safer to stop and start again from a state that you know is good, which is
+also why turning a device off and on again so often works.
 
-So a process that hits a bug should stop. What you need is something that notices,
-and starts a new one.
+So a process that hits a bug should stop. What you need is something that
+notices and starts a new one.
 
 ## A supervisor
 
 A supervisor is a process with one job: to start other processes, watch them, and
 restart them if they stop. The processes that it looks after are its **children**.
 
-So far you have started the server yourself, in `iex`. Now the application will do
+So far you've started the server yourself, in `iex`. Now the application will do
 it. Create `lib/elxrbb/application.ex`:
 
 ```elixir file=lib/elxrbb/application.ex
@@ -69,9 +69,9 @@ And tell Mix to call it when the application starts. Edit `mix.exs`:
  
 ```
 
-An **application** in OTP is a set of modules that can be started and stopped as a
-unit. Your project is one, and so is Elixir's own Logger. Now yours has something
-to start.
+An **application** in OTP is a set of modules that can be started and stopped as
+a unit. Elixir's own Logger is one, and so is your project, which now has
+something to start.
 
 `{ElxrBB.Board.Server, name: :board}` says which module to start and what to pass
 to its `start_link`. The supervisor asks the module how it should be run by calling
@@ -79,15 +79,15 @@ to its `start_link`. The supervisor asks the module how it should be run by call
 
 `strategy: :one_for_one` means "if one child stops, restart that one".
 
-This is where the link from lesson 3 matters. `start_link` ties the server to the
-process that started it, and that is now the supervisor. When the server crashes,
-the supervisor is told. An ordinary process would be stopped too, but a supervisor
-is set up to receive the news as a message and act on it.
+This is where the link from lesson 3 matters. `start_link` ties the server to
+the process that started it, which is now the supervisor. When the server
+crashes, the supervisor is told. An ordinary process would be stopped too, but a
+supervisor is set up to receive the news as a message and act on it.
 
 ### Crash it
 
-Start a new `iex -S mix`, because an application's children are started only once.
-The server is already running. Stop it by force:
+Start a new `iex -S mix`, because an application's children are started only
+once. The server is already running, so stop it by force:
 
 ```elixir iex
 iex> alias ElxrBB.Board.Server
@@ -104,13 +104,13 @@ iex> Server.list_forums(:board)
 `Process.whereis` finds the pid behind a name. The sleep gives the supervisor time
 to do its work, which takes far less than 100 milliseconds.
 
-There is a new process, and it answers to the old name. That is why the name
+There's a new process, and it answers to the old name. That's why the name
 matters: a pid would now point at a process that no longer exists, but `:board`
 still works.
 
-The forum is gone, though. The new server started from `Board.new()`, because that
-is all it knows. The board needs to be somewhere that a crash of the server cannot
-reach.
+The forum is gone, though. The new server started from `Board.new()`, because
+that's all it knows. The board needs to be somewhere that a crash of the server
+can't reach.
 
 ## A table outside the process
 
@@ -132,20 +132,21 @@ iex> :ets.lookup(table, :grass)
 `:ets` is an Erlang module, and you call it like any other. Erlang module names
 are atoms that start with a small letter.
 
-ETS is the exception to a rule. The second `insert` changed the table that `table`
-refers to, so an ETS table **can** change. The values in it still cannot. A lookup
-copies a row into your process, and nothing you do to your copy affects the table.
+ETS is the exception to a rule. The second `insert` changed the table that
+`table` refers to, so an ETS table **can** change. The values in it still can't.
+A lookup copies a row into your process, and nothing you do to your copy affects
+the table.
 
 Two facts decide how to use it here:
 
-- A table belongs to the process that created it, and disappears when that process
-  ends.
-- Other processes can read it directly. They do not send the owner a message, so
-  they do not wait in line.
+- A table belongs to the process that created it, and disappears when that
+  process ends.
+- Other processes can read it directly. They don't send the owner a message, so
+  they don't wait in line.
 
 The first fact means that the server must not own the table, or both would go
-together. So give the table a process of its own that does nothing else. A process
-that does no work has very little chance to crash.
+together. So give the table a process of its own that does nothing else. A
+process that does no work has very little chance to crash.
 
 Create `lib/elxrbb/board/store.ex`:
 
@@ -201,19 +202,19 @@ defmodule ElxrBB.Board.Store do
 end
 ```
 
-Look at which process runs what. Only `init` runs in the store's process. It
-creates the table, and then the process waits for messages that never come. `put`,
-`fetch` and `list` run in whichever process calls them.
+Look at which process runs what. Only `init` runs in the store's process: it
+creates the table, and then the process waits for messages that never come.
+`put`, `fetch` and `list` run in whichever process calls them.
 
 - `:named_table` lets everyone refer to the table by its name.
-- `:public` lets any process write. The server has to, and it is not the owner.
-  Nothing but good manners stops others from writing too, which is why the module's
-  documentation says who should.
+- `:public` lets any process write. The server has to, and it isn't the owner.
+  Nothing but good manners stops others from writing too, which is why the
+  module's documentation says who should.
 - `read_concurrency: true` tunes the table for many readers at once.
 
-The key is a pair such as `{ElxrBB.Board.Topic, 3}`. Records of every kind share one
-table, because `:ets.insert` with a list saves all of it as a single step. A new
-topic and its opening post appear together. If they were in two tables, someone
+The key is a pair such as `{ElxrBB.Board.Topic, 3}`. Records of every kind share
+one table, because `:ets.insert` with a list saves all of it as a single step,
+so a new topic and its opening post appear together. With two tables, someone
 could load the page between the two writes and find a topic with no posts.
 
 `:ets.match_object` returns the rows that fit a pattern. In that pattern `:_`
@@ -222,12 +223,13 @@ means "anything", and the map lists only the fields that have to be equal.
 ## Which records changed?
 
 After each change, the server has to save the records that are different. When
-someone replies, that is the new post and also the topic, since its `last_post_id`
-has moved.
+someone replies, that's the new post and also the topic, since its
+`last_post_id` has moved.
 
-The server could work that out for each kind of request. But then every new feature
-would have to remember to do it, and one day someone would forget. The board already
-knows what it changed, so let it keep a list. Edit `lib/elxrbb/board.ex`:
+The server could work that out for each kind of request, but then every new
+feature would have to remember to do it, and one day someone would forget. The
+board already knows what it changed, so let it keep a list. Edit
+`lib/elxrbb/board.ex`:
 
 ```diff file=lib/elxrbb/board.ex
 @@ -5,11 +5,14 @@
@@ -365,12 +367,12 @@ form, because the note is stored under its id.
 `key` picks the place by looking at the kind of struct. `%User{}` as a pattern
 matches any user.
 
-`from_records` goes the other way and builds a board from a list of records. It uses
-`Enum.reduce`, which walks through a list and carries a result along. Here the
-result starts as an empty board, and each record is put into it in turn. Then it
-sets `next_id` past the highest id in use.
+`from_records` goes the other way and builds a board from a list of records. It
+uses `Enum.reduce`, which walks through a list and carries a result along. The
+result starts as an empty board, and each record is put into it in turn. Then
+`next_id` is set past the highest id in use.
 
-The board is still plain data. It does not know what an ETS table is.
+The board is still plain data. It doesn't know what an ETS table is.
 
 ## Put them together
 
@@ -497,26 +499,28 @@ defmodule ElxrBB.Board.Server do
 end
 ```
 
-Three things are different from lesson 3:
+This server differs from lesson 3's in three ways:
 
 - **Reading skips the server.** `list_posts` runs entirely in the process that
   calls it. A hundred people can read at the same time and none of them waits.
-- **Writing saves first and replies second.** By the time you hear that your post
-  was accepted, it is in the table, so you can read it back at once.
-- **`init` loads what is already there.** The first time, the table is empty and so
-  is the board. After a crash, the new server carries on from the last change that
-  was saved.
+- **Writing saves first and replies second.** By the time you hear that your
+  post was accepted, it's in the table, so you can read it back at once.
+- **`init` loads what is already there.** The first time, the table is empty and
+  so is the board. After a crash, the new server carries on from the last change
+  that was saved.
 
-The functions that you call are the same as before. You can change how a board is
-kept without the people who use it knowing. In lesson 10 a database will take the
-place of this table.
+The functions that you call are the same as before, so you can change how a
+board is kept without the people who use it knowing. In lesson 10 a database
+will replace this table, and the server along with it. What you've learned here
+stays useful: later lessons are full of processes and supervisors, and you'll be
+able to tell when you need one.
 
 The state is now a map with two entries, and `%{state | board: board}` returns a
 copy with one of them replaced.
 
 There are now two copies of every record: one in the server, for checking the
-rules, and one in the table, for reading. That costs memory, but it keeps the rules
-in plain functions that are easy to test.
+rules, and one in the table, for reading. That costs memory, but it keeps the
+rules in plain functions that are easy to test.
 
 Last, start the store. Edit `lib/elxrbb/application.ex`:
 
@@ -539,12 +543,13 @@ Last, start the store. Edit `lib/elxrbb/application.ex`:
  end
 ```
 
-The order of the list now matters. Children start from top to bottom, and the server
-reads the table as soon as it starts.
+The order of the list now matters. Children start from top to bottom, and the
+server reads the table as soon as it starts.
 
-The strategy changes as well. If the **store** crashes, the table goes with it. The
-server would be left holding a board that no reader can see. With `:rest_for_one`,
-when a child stops, the ones after it in the list are restarted too:
+The strategy changes as well. If the **store** crashes, the table goes with it,
+and the server would be left holding a board that no reader can see. With
+`:rest_for_one`, when a child stops, the ones after it in the list are restarted
+too:
 
 | What stops | What is restarted | What is lost |
 | --- | --- | --- |
@@ -574,7 +579,7 @@ iex> for forum <- Server.list_forums(:board), do: forum.name
 
 A new server, and the forum is still there.
 
-You can also see that readers do not depend on the server. `:sys.suspend` makes a
+You can also see that readers don't depend on the server. `:sys.suspend` makes a
 GenServer stop taking requests until you call `:sys.resume`:
 
 ```elixir iex
@@ -588,18 +593,19 @@ iex> :sys.resume(:board)
 :ok
 ```
 
-## What a supervisor cannot do
+## What a supervisor can't do
 
-**It cannot fix a crash that keeps happening.** If the saved data itself makes the
-server crash, a restart leads to the same crash. By default a supervisor gives up
-after more than three restarts in five seconds, and stops too. The supervisor above
-it then has a go. Ours is at the top, so the whole application stops. That is
-better than restarting forever while everything looks fine from the outside.
+**It can't fix a crash that keeps happening.** If the saved data itself makes
+the server crash, a restart leads to the same crash. By default a supervisor
+gives up after more than three restarts in five seconds, and stops too. The
+supervisor above it then has a go. Ours is at the top, so the whole application
+stops, which is better than restarting forever while everything looks fine from
+the outside.
 
-**It cannot save a request that was in progress.** The caller was waiting for a
+**It can't save a request that was in progress.** The caller was waiting for a
 reply, and gets an exit instead.
 
-**It cannot protect you from the machine.** ETS is memory. Stop `iex`, and the
+**It can't protect you from the machine.** ETS is memory. Stop `iex`, and the
 board is gone.
 
 ## Test it
@@ -695,19 +701,19 @@ Result: 33 passed (4 doctests, 29 tests)
 ## What is missing
 
 The board survives a bug now, but not a restart of the application. That takes a
-disk, and it arrives with PostgreSQL in lesson 10.
+disk, which arrives with PostgreSQL in lesson 10.
 
-The forum itself is also still quite basic. You can reply to a topic but not to a
-person, and nobody can fix a typing mistake or take back what they said. Lesson 5
-adds all three, and finds out what should happen to the replies when the post
-above them is deleted.
+The forum itself is still quite basic, too. You can reply to a topic but not to
+a person, and nobody can fix a typo or take back what they said. Lesson 5 adds
+all three, and works out what should happen to the replies when the post above
+them is deleted.
 
 ## What to take away
 
-- Return errors for the failures that you expect. Let a process crash on the ones
-  that you do not.
-- A supervisor restarts its children. The new process starts from whatever `init`
-  can find, so decide where that comes from.
+- Return errors for the failures that you expect. Let a process crash on the
+  ones that you don't.
+- A supervisor restarts its children. The new process starts from whatever
+  `init` can find, so decide where that comes from.
 - An ETS table lives as long as its owner. Give data that matters an owner that
   does nothing else.
 - Send changes through one process. Let readers go straight to the table.

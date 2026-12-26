@@ -3,26 +3,26 @@
 A forum is a conversation, and conversations are untidy. People answer each other
 rather than the topic, notice a typing mistake after posting, and take things back.
 
-In this lesson you add all three. You will also use **recursion** to turn a flat
+In this lesson you add all three. You'll also use **recursion** to turn a flat
 list of posts into a tree, and match on data to decide who may change what.
 
 Start in the project from [lesson 4](04-supervision-and-ets.md).
 
 ## What should deleting do?
 
-Suppose Ada writes a post, Bob answers it, and Ada deletes hers. There are three
-things you could do:
+Suppose Ada writes a post, Bob answers it, and Ada deletes hers. You could do
+one of three things:
 
-1. Remove Ada's post and Bob's answer with it. Bob did nothing wrong, and his words
-   are gone.
-2. Remove only Ada's post. Bob's answer now points at something that does not
+1. Remove Ada's post and Bob's answer with it. Bob did nothing wrong, and his
+   words are gone.
+2. Remove only Ada's post. Bob's answer now points at something that doesn't
    exist, so the page has nowhere to put it.
-3. Keep Ada's post but mark it as deleted. The page shows "this post was deleted",
-   with Bob's answer below it.
+3. Keep Ada's post but mark it as deleted. The page shows "this post was
+   deleted", with Bob's answer below it.
 
-This tutorial takes the third way, which is called **soft deletion**. The text stays
-in the store, because a moderator may need to see what was said. It must never
-reach a reader.
+This tutorial takes the third way, which is called **soft deletion**. The text
+stays in the store, because a moderator may need to see what was said, but it
+must never reach a reader.
 
 Replace `lib/elxrbb/board/post.ex`:
 
@@ -98,19 +98,19 @@ defmodule ElxrBB.Board.Post do
 end
 ```
 
-There are three new things to notice.
+Three things here are new.
 
 **Each action accepts its own fields.** `new` takes a body and a parent. `edit`
 takes only a body, so nobody can use the edit form to move their post under a
 different one.
 
-**`redact` hides the text of a deleted post.** Its first clause is a pattern with
-two parts. `%__MODULE__{deleted_at: nil} = post` checks that the value is a post
-that has not been deleted, and also names the whole of it `post`. A `=` in a
+**`redact` hides the text of a deleted post.** Its first clause is a pattern
+with two parts. `%__MODULE__{deleted_at: nil} = post` checks that the value is a
+post that hasn't been deleted, and also names the whole of it `post`. A `=` in a
 function's arguments lets you look inside a value and keep all of it.
 
-**Times rather than flags.** `deleted_at` could have been `deleted: true`. A time
-tells you the same thing, and also when.
+**Times rather than flags.** `deleted_at` could have been `deleted: true`. A
+time tells you the same thing, and when it happened too.
 
 ## The rules
 
@@ -252,26 +252,30 @@ defp ensure_author(_post, _user_id), do: {:error, :not_allowed}
 ```
 
 `id` appears twice in the first clause. When a name is used more than once in a
-pattern, every use has to be the same value. So this clause fits only when the
-post's author **is** the user who is asking. Everyone else gets the second clause.
+pattern, every use has to be the same value, so this clause fits only when the
+post's author **is** the user who is asking. Everyone else gets the second
+clause. Where you might reach for an `if`, or for a subclass with an overridden
+method, Elixir picks a clause by matching on the data.
 
-That is worth copying in your own code. The rule says who **is** allowed, and
-anything that it did not expect is refused.
+The shape is worth copying in your own code. The rule says who **is** allowed,
+and refuses anything that it didn't expect.
 
-There is a second rule that is easy to miss. `ensure_parent` checks that the parent
+`ensure_parent` holds a second rule, and it's quieter. It checks that the parent
 is in the same topic:
 
 ```elixir excerpt=lib/elxrbb/board.ex
 {:ok, %Post{topic_id: ^topic_id}} -> :ok
 ```
 
-The parent's id comes from a form, and a form can be changed by whoever sends it.
-Without this check, a reply could belong to one topic and point into another, and
-it would never appear on either page. The pin makes the pattern compare with the
-`topic_id` that was passed in.
+The parent's id comes from a form, and whoever sends a form can change it.
+Without this check, a reply could belong to one topic and point into another,
+and it would never appear on either page. The pin makes the pattern compare with
+the `topic_id` that was passed in.
 
 `present_posts` is the single place where posts are made ready for readers. The
 board and the server both use it, so neither can forget to hide a deleted text.
+In `Enum.map(&Post.redact/1)`, the `&` refers to an existing function by its
+name and arity, so that you can pass it along like any other value.
 
 Next, the server. Edit `lib/elxrbb/board/server.ex`:
 
@@ -338,14 +342,14 @@ Next, the server. Edit `lib/elxrbb/board/server.ex`:
    defp keep({:ok, record, board}, state) do
 ```
 
-There is nothing here about saving. In lesson 4 the board started to note its own
-changes, so edits and deletions reach the table without any new code.
+There's nothing here about saving. The board started to note its own changes in
+lesson 4, so edits and deletions reach the table without any new code.
 
 ## From a list to a tree
 
-The posts are still a flat list, and each has a `parent_id`. A page needs them
-nested. A **thread** is a post together with its replies, and each reply is a
-thread too. That definition mentions itself, and so will the code.
+The posts are still a flat list, and each has a `parent_id`, but a page needs
+them nested. A **thread** is a post together with its replies, and each reply is
+a thread too. That definition mentions itself, and so will the code.
 
 Create `lib/elxrbb/board/thread.ex`:
 
@@ -399,13 +403,13 @@ end
 
 ### Recursion
 
-Elixir has no `while` loop. That kind of loop works by changing a value until some
-condition is met, and values here never change. Instead, a function handles one
-piece and calls itself for the rest. This is **recursion**. You already
+Elixir has no `while` loop. That kind of loop works by changing a value until
+some condition is met, and values here never change. Instead, a function handles
+one piece and calls itself for the rest. This is **recursion**, and you already
 used it in lesson 3, where `loop` called itself with a new board.
 
-Most of the time a function in `Enum` does it for you. It helps to see it done by
-hand once, and `count` is the place to look.
+Most of the time a function in `Enum` does it for you, but it helps to see it
+done by hand once. `count` is the place to look.
 
 A list in Elixir is a chain: a first element, the **head**, and another list, the
 **tail**. The pattern `[head | tail]` takes it apart:
@@ -423,8 +427,8 @@ iex> [0 | tail]
 `count` has one clause for each case that can occur:
 
 - An empty list holds no posts. This is where the recursion stops.
-- The first thread has a post that is not deleted. Count 1, plus its replies, plus
-  the rest of the list.
+- The first thread has a post that isn't deleted. Count 1, plus its replies,
+  plus the rest of the list.
 - The first thread has a deleted post. Count its replies and the rest.
 
 The order matters. The third clause fits any thread, so it has to come after the
@@ -437,17 +441,17 @@ to the posts that answer it. The posts that answer nobody are under `nil`. Then
 `replies_to` starts at `nil`, and for every post it finds there, asks the same
 question again: who answered this one?
 
-The simpler way is to search the whole list for the replies to each post. With
-1,000 posts that means 1,000 searches through 1,000 posts. Grouping reads the list
-once.
+It would be simpler to search the whole list for the replies to each post. With
+1,000 posts, though, that means 1,000 searches through 1,000 posts, while
+grouping reads the list once.
 
-`flatten` goes back to a list, but now in reading order and with each post's depth.
-A page can print it from top to bottom and use the depth as an indent.
+`flatten` goes back to a list, but now in reading order and with each post's
+depth, so a page can print it from top to bottom and use the depth as an indent.
 
-## Use it
+## Try it
 
-Restart `iex -S mix`, because records that are already in the table do not have the
-new fields.
+Restart `iex -S mix`, because records that are already in the table don't have
+the new fields.
 
 ```elixir iex
 iex> alias ElxrBB.Board.{Server, Thread}
@@ -472,7 +476,8 @@ iex> Thread.count(threads)
 
 Bob's answer is still where he put it.
 
-`||` gives the value on its right when the one on its left is `nil` or `false`.
+`<>` joins two strings, and `||` gives the value on its right when the one on its left
+is `nil` or `false`.
 
 ## Test it
 
@@ -606,7 +611,7 @@ Edit `test/elxrbb/board_test.exs`:
  end
 ```
 
-Most of these tests try to do something that is not allowed. A rule that protects
+Most of these tests try to do something that isn't allowed. A rule that protects
 people needs a test in which someone tries to break it.
 
 Then add one test for the whole path in `test/elxrbb/board/server_test.exs`:
@@ -642,13 +647,13 @@ Result: 42 passed (4 doctests, 38 tests)
 ## What is missing
 
 Anyone can now call `Server.delete_post(:board, post_id, user_id)` with somebody
-else's `user_id`. The board trusts the caller to say who is asking. It has to,
+else's `user_id`. The board has to trust the caller to say who is asking,
 because it knows nothing about passwords. In lesson 12, accounts will make sure
 that the id is really theirs.
 
-There is a more pressing gap. When Bob replies, Ada's page does not know. She would
-have to keep asking whether anything is new. In lesson 6 the board will say what
-happened, and anyone who is interested can listen.
+There's a more pressing gap. When Bob replies, Ada's page doesn't know, and
+she'd have to keep asking whether anything is new. In lesson 6 the board will
+say what happened, and anyone who's interested can listen.
 
 ## What to take away
 
@@ -657,7 +662,7 @@ happened, and anyone who is interested can listen.
 - `[head | tail]` takes a list apart.
 - A name used twice in a pattern must have the same value both times.
 - Write rules that say who is allowed, and refuse everyone else.
-- Deleting a post should not damage the posts of other people.
+- Deleting a post shouldn't damage the posts of other people.
 
 ## Exercises
 

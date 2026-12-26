@@ -6,12 +6,12 @@ There are two ways to follow this series on Windows:
 | --- | --- | --- |
 | What it is | Ubuntu Linux running inside Windows | Elixir installed like any other Windows program |
 | Commands in the lessons | Work as written | A few need changing |
-| Later lessons | Same as on Linux | Lesson 12 is likely to need Microsoft's C++ build tools |
-| Choose it if | You have no strong preference | You cannot use WSL, or want to stay in PowerShell |
+| Later lessons | Same as on Linux | May need Microsoft's C++ build tools, from lesson 9 on |
+| Choose it if | You have no strong preference | You can't use WSL, or want to stay in PowerShell |
 
-The commands in this series are tested on Linux. They have not been tested on
-native Windows, so please
-[open an issue](https://github.com/ephbaum/elxrBB-tutorial/issues) if one fails.
+The commands in this series are tested on Linux. They haven't been tested on
+native Windows, so please [open an
+issue](https://github.com/ephbaum/elxrBB-tutorial/issues) if one fails.
 
 ## WSL2
 
@@ -23,9 +23,9 @@ You need Windows 11, or Windows 10 version 2004 or later.
    wsl --install
    ```
 
-2. Restart your computer, then open **Ubuntu** from the Start menu. It asks you to
-   create a Linux username and password. They do not have to match your Windows
-   ones.
+2. Restart your computer, then open **Ubuntu** from the Start menu. It asks you
+   to create a Linux username and password. They don't have to match your
+   Windows ones.
 
 3. From here on, type every command in the Ubuntu terminal. Follow the Ubuntu
    instructions in [lesson 1](01-a-project-a-module-a-test.md).
@@ -61,7 +61,7 @@ These are the differences to watch for in the lessons:
 | --- | --- | --- |
 | `iex -S mix` | `iex.bat -S mix` | PowerShell already uses `iex` as a short name for `Invoke-Expression` |
 | `rm one.ex two.ex` | `rm one.ex, two.ex` | PowerShell separates file names with commas |
-| `mix check` says that files are not formatted | Run `mix format`, then try again | Windows editors and Git may end lines with CRLF, and Elixir's formatter expects LF |
+| `mix check` says that files aren't formatted | Run `mix format`, then try again | Windows editors and Git may end lines with CRLF, and Elixir's formatter expects LF |
 
 Now go to [lesson 1](01-a-project-a-module-a-test.md) and start at "Create the
 project".
